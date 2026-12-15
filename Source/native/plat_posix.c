@@ -132,4 +132,8 @@ int plat_run_elevated(const char *exe, const char *const *argv, int argc, int *c
     char *out = NULL; size_t n = 0; int ok = plat_run(exe, argv, argc, NULL, &out, &n, code, ms); free(out); return ok;
 }
 int main(int argc, char **argv) { g_argc = argc; g_argv = argv; return erp_main(); }
+unsigned plat_pid(void) { return (unsigned)getpid(); }
+int plat_launch_background(const char *exe, const char *const *argv, int argc, const char *cwd) { (void)exe; (void)argv; (void)argc; (void)cwd; return 0; }
+int plat_github_token_save(const char *token) { (void)token; return 0; }
+int plat_github_token_present(void) { return 0; }
 #endif

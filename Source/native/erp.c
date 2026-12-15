@@ -19,7 +19,7 @@
 extern const unsigned char UI_HTML[];
 extern const unsigned UI_HTML_LEN;
 
-#define VERSION "1.4.0"
+#define VERSION "1.5.0"
 #define MAX_HDR 16384
 #define MAX_BODY (2u * 1024u * 1024u)
 #define IDLE_MS 150000LL
@@ -31,6 +31,7 @@ static char g_token[44], g_ownhost[2][40];
 static int g_port;
 static volatile long long g_last;
 static volatile int g_busy, g_conns;
+static volatile int g_shutdown;
 static long long g_logbytes, g_idle = IDLE_MS;
 static int g_runto = RUN_TIMEOUT_MS;
 
@@ -345,6 +346,7 @@ static int host_ok(const Req *r) { return !strcmp(r->host, g_ownhost[0]) || !str
 
 /* ---- /api/run ---- */
 static void api_run(sock_t s, Req *r) {
+    if(g_shutdown){json_err(s,"The app is restarting to finish an update.");return;}
     char *lines[13]; int n = 0, write = 0; char *p = r->body;
     while (*p && n < 13) {
         lines[n++] = p; char *e = strchr(p, '\n'); if (e) { *e = 0; p = e + 1; } else p += strlen(p);
@@ -355,6 +357,7 @@ static void api_run(sock_t s, Req *r) {
     if (!plat_exists(g_eng)) { json_err(s, "The EWR engine was not found. Keep the 'engine' folder (ewr.exe and database.json) next to this program."); return; }
     char cmd[400]; cmd[0] = 0; for (int i = 0; i < n; i++) { size_t u = strlen(cmd); fmt(cmd + u, sizeof cmd - u, "%s%s", u ? " " : "", lines[i]); }
     plat_lock(1); g_busy++;
+    if(g_shutdown){g_busy--;plat_unlock(1);json_err(s,"The app is restarting to finish an update.");return;}
     logf_("RUN", "%s%s", write ? "[WRITE] " : "", cmd);
     char *out = NULL; size_t on = 0; int code = -1;
     int ok = plat_run(g_eng, (const char *const *)lines, n, g_engdir, &out, &on, &code, g_runto);
@@ -368,6 +371,7 @@ static void api_run(sock_t s, Req *r) {
 }
 
 #include "reset.h"
+#include "update.h"
 
 /* ---- /api/rangescan, /api/settings ---- */
 static void api_rangescan_start(sock_t s, Req *r) {
@@ -527,6 +531,12 @@ static void handle(sock_t s) {
     else if (get && !strcmp(r.path, "/api/history")) history_get(s);
     else if (post && !strcmp(r.path, "/api/history")) history_append(s, &r);
     else if (post && !strcmp(r.path, "/api/reset")) api_reset(s, &r);
+    else if (get && !strcmp(r.path, "/api/appupdate/status")) api_app_update_status(s);
+    else if (post && !strcmp(r.path, "/api/appupdate/check")) api_app_update(s, &r, "check");
+    else if (post && !strcmp(r.path, "/api/appupdate/stage")) api_app_update(s, &r, "stage");
+    else if (post && !strcmp(r.path, "/api/appupdate/install")) api_app_update(s, &r, "install");
+    else if (post && !strcmp(r.path, "/api/appupdate/token")) api_app_update(s, &r, "token");
+    else if (post && !strcmp(r.path, "/api/appupdate/preferences")) api_app_update(s, &r, "preferences");
     else if (post && !strcmp(r.path, "/api/log")) {
         if (r.blen > 16384) { json_err(s, "Too long."); goto done; }
         for (size_t i = 0; i < r.blen; i++) if ((unsigned char)r.body[i] < 0x20 && r.body[i] != '\n') r.body[i] = ' ';
@@ -635,7 +645,7 @@ int erp_main(void) {
     if (!plat_getenv("ERP_NOUI", env, sizeof env)) {
         if (!plat_open_ui(url, g_profile)) logf_("WARN", "no Edge/Chrome app window available; opened the default browser");
     }
-    while (plat_ms() - g_last < g_idle || g_busy) plat_sleep(500);   /* the window sends a heartbeat every few seconds */
+    while ((!g_shutdown && plat_ms() - g_last < g_idle) || g_busy || g_app_update_busy) plat_sleep(500);
     logf_("STOP", "window closed");
     plat_write(g_portfile, "0", 1);
     return 0;

@@ -1,0 +1,6 @@
+Source/ui/ui.html text eol=lf
+Source/native/ui_data.c text eol=lf
+Source/tools/app_update.ps1 text eol=lf
+Source/tools/*.sh text eol=lf
+Source/tests/engine/ewr text eol=lf
+Source/tests/fakebin/* text eol=lf

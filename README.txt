@@ -1,10 +1,12 @@
-EPSON RESETTER PRO 1.4.0   (new workspace design, printer identity, reliable reset records)
+EPSON RESETTER PRO 1.5.0   (GitHub app updates and automatic verified releases)
 ==========================================================================================
 Standalone Windows program. Front end for the official EWR engine (engine\ewr.exe, Apache-2.0).
 USB + network detection, ink and waste-pad readings, verified waste-pad reset,
 printable activity log, engine trace and service records.
 NEW in 1.4: refreshed dashboard with printer artwork and CMYK accents, a separate selected-printer
 panel, light/dark themes, responsive layouts, and service-record search and filters.
+NEW in 1.5: background checks for this app's GitHub releases, verified downloads, install/restart
+with rollback, and an automatic build/test/release workflow after code is pushed.
 NEW in 1.2: Scan address ranges (printers on other subnets), Setup guide and Print Audit (who printed how many
 pages, checked against each printer's own counter). IT staff: read IT_README.txt.
 
@@ -68,6 +70,31 @@ UPDATING THE PRINTER DATABASE AND THE ENGINE   (Update button, top right of ever
   - With no internet it says so and keeps using the database on disk. Nothing is written to any printer.
   After an update, database.json no longer matches SHA256SUMS.txt. That is expected.
 
+UPDATING THIS APP FROM GITHUB   (App update button, or App updates in the sidebar)
+  1. App updates are separate from EWR engine/database updates. The app checks in the background
+     when it starts; turn this off under App updates > Update preferences if you prefer manual checks.
+  2. This repository is private: reymarklaridabspi/epson-resetter. This PC's existing Git Credential
+     Manager sign-in is tried automatically. On other PCs, save a GitHub token with access to this
+     repository and Contents: read under Private repository access. It is stored only in Windows
+     Credential Manager for your Windows account, never in source, settings, logs or the executable.
+  3. Choose Download update. Only a newer stable release is accepted. Its executable must match
+     SHA256SUMS.txt and GitHub's asset digest when supplied. An incomplete/bad download is not installed.
+  4. Choose Install and restart after finishing printer work. The backend waits for the current
+     printer operation, then restarts the app on the same local port so the window reconnects.
+     Only EpsonResetterPro.exe is replaced. Engine files, settings, history and printer backups remain.
+  5. The old executable is retained as EpsonResetterPro.exe.previous. If the new executable cannot
+     start and report its expected app version, the installer restores the old one and restarts it.
+     A read-only installation folder needs a manual replacement; no administrator elevation is requested.
+  6. Downloads and updater status are kept under the data folder. No release token is distributed.
+     The first move from v1.4 to v1.5 is a manual executable replacement; later versions use this flow.
+
+GITHUB DEVELOPMENT AND RELEASES
+  AGENTS.md instructs the coding agent to commit and push verified changes to origin/main after tasks.
+  The GitHub Actions workflow checks native code, reset safeguards, browser UI and Windows updater,
+  then publishes v<VERSION> if that release does not already exist. Increment VERSION for a new app
+  release. Existing published assets are preserved. The package includes only explicit application,
+  engine, database, license and README files; logs and runtime data are excluded.
+
 PRINT AUDIT   (Setup guide and Print Audit pages; details for IT in IT_README.txt)
   User names and page counts are recorded. TELL STAFF FIRST (the Setup guide has the wording and locks the install
   button until you confirm). Document names are never read or stored.
@@ -106,6 +133,8 @@ BUILD FROM SOURCE   (Linux/WSL with gcc, binutils, Python 3 + Pillow)
   Windows executable smoke test (after building):
     powershell -NoProfile -ExecutionPolicy Bypass -File Source\tests\test_windows.ps1
   This runs in an isolated temporary folder with no engine and cannot contact a printer.
+    powershell -NoProfile -ExecutionPolicy Bypass -File Source\tests\test_app_update.ps1
+  The updater test stages isolated copies, checks integrity/path guards, and tests restart and rollback.
     (test_ui.py also needs: pip install playwright && playwright install chromium)
     The automated reset tests use a fake engine and fake SNMP agents. They do not establish real-printer
     compatibility. Test the finished Windows build with the printers you service before fleet deployment.

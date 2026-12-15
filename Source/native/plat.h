@@ -57,5 +57,9 @@ const char *plat_fallback_dir(void);          /* per-user writable folder, used 
 int    plat_getenv(const char *name, char *buf, size_t cap);   /* 1 if set */
 int    plat_open_ui(const char *url, const char *profile_dir);   /* 1 = app-style window started */
 int    plat_single_instance(void);            /* 1 = we are the only copy */
+unsigned plat_pid(void);
+int    plat_launch_background(const char *exe, const char *const *argv, int argc, const char *cwd);
+int    plat_github_token_save(const char *token); /* empty deletes; Windows Credential Manager */
+int    plat_github_token_present(void);
 void   plat_fatal(const char *msg);
 #endif

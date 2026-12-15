@@ -1,9 +1,12 @@
 # Runtime records must stay out of GitHub.
 *.log
 *.log.old
+*.log.*
 logs/
 data/
 engine/backups/
+*.exe.previous
+*.exe.update-*
 Source/build/
 Source/out/
 Source/tests/data/
@@ -11,3 +14,5 @@ Source/tests/engine/.used
 Source/tests/engine/database.json
 __pycache__/
 *.pyc
+.env
+.env.*

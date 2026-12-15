@@ -327,9 +327,33 @@ int plat_open_ui(const char *url, const char *profile) {
     return 0;
 }
 int plat_single_instance(void) {
-    wchar_t name[] = {'L','o','c','a','l','\\','E','p','s','o','n','R','e','s','e','t','t','e','r','P','r','o','-','1',0};
+    /* A portable copy has its own data and port file. Lock each installation,
+     * so an isolated test/update copy cannot hijack another copy's window. */
+    const char *path=plat_exe_path();uint64_t hash=1469598103934665603ULL;
+    for(const unsigned char *p=(const unsigned char *)path;*p;p++){unsigned char c=*p;if(c>='A'&&c<='Z')c=(unsigned char)(c+32);hash^=c;hash*=1099511628211ULL;}
+    wchar_t name[64]=L"Local\\EpsonResetterPro-";size_t n=wlen(name);const wchar_t hex[]=L"0123456789abcdef";
+    for(int i=0;i<16;i++)name[n+i]=hex[(hash>>((15-i)*4))&15];
+    name[n+16]=0;
     H m = CreateMutexW(NULL, 0, name); return m && GetLastError() != 183;
 }
+unsigned plat_pid(void) { return (unsigned)GetCurrentProcessId(); }
+int plat_launch_background(const char *exe, const char *const *argv, int argc, const char *cwd) {
+    wchar_t *we=w(exe), *wc=cwd?w(cwd):NULL, *line=malloc(16384*sizeof *line);size_t at=0;int ok=0;Startup si;Proc pi;
+    memset(&si,0,sizeof si);memset(&pi,0,sizeof pi);
+    if(!we||!line||(cwd&&!wc)||!quote(line,16384,&at,we))goto done;
+    for(int i=0;i<argc;i++){wchar_t *a=w(argv[i]);int q=a&&quote(line,16384,&at,a);free(a);if(!q)goto done;}
+    si.cb=sizeof si;si.flags=1;si.show=0;
+    ok=CreateProcessW(we,line,NULL,NULL,0,0x08000000u,NULL,wc,&si,&pi);
+    if(ok){CloseHandle(pi.thread);CloseHandle(pi.proc);}
+done: free(we);free(wc);free(line);return ok;
+}
+static const wchar_t github_credential[]=L"EpsonResetterPro:github:reymarklaridabspi/epson-resetter";
+int plat_github_token_save(const char *token) {
+    if(!*token)return CredDeleteW(github_credential,1,0)||GetLastError()==1168;
+    Credential c;memset(&c,0,sizeof c);c.type=1;c.target=(wchar_t *)github_credential;c.size=(D)strlen(token);c.blob=(unsigned char *)token;c.persist=2;c.user=L"GitHub release access";
+    return CredWriteW(&c,0);
+}
+int plat_github_token_present(void) { Credential *c=NULL;if(!CredReadW(github_credential,1,0,&c))return 0;CredFree(c);return 1; }
 void plat_fatal(const char *msg) { wchar_t *m = w(msg); wchar_t t[] = {'E','p','s','o','n',' ','R','e','s','e','t','t','e','r',' ','P','r','o',0}; MessageBoxW(NULL, m ? m : t, t, 0x10); free(m); }
 void app_start(void) { ExitProcess((D)erp_main()); }
 #endif

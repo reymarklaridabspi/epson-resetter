@@ -18,11 +18,12 @@ objs=[]
 for name in ['erp.c','snmp.c','collect.c','plat_win.c','ui_data.c']:
     path=root/'native'/name;obj=path.stem+'.o';run(['gcc',*flags,'-c',str(path),'-o',obj]);objs.append(obj)
 dlls={
- 'kernel32':'''GetModuleFileNameW ExitProcess GetLastError GetTickCount64 GetLocalTime Sleep CreateMutexW ReleaseMutex CloseHandle GetFileAttributesW CreateDirectoryW MoveFileExW DeleteFileW CreateFileW ReadFile WriteFile FlushFileBuffers GetFileSizeEx SetFilePointerEx CreatePipe SetHandleInformation PeekNamedPipe CreateProcessW WaitForSingleObject GetExitCodeProcess TerminateProcess CreateThread MultiByteToWideChar WideCharToMultiByte GetEnvironmentVariableW GetSystemTimeAsFileTime FileTimeToSystemTime SystemTimeToTzSpecificLocalTime FindFirstFileW FindNextFileW FindClose GetCommandLineW''',
+ 'kernel32':'''GetModuleFileNameW ExitProcess GetLastError GetTickCount64 GetLocalTime Sleep CreateMutexW ReleaseMutex CloseHandle GetFileAttributesW CreateDirectoryW MoveFileExW DeleteFileW CreateFileW ReadFile WriteFile FlushFileBuffers GetFileSizeEx SetFilePointerEx CreatePipe SetHandleInformation PeekNamedPipe CreateProcessW WaitForSingleObject GetExitCodeProcess TerminateProcess CreateThread MultiByteToWideChar WideCharToMultiByte GetEnvironmentVariableW GetSystemTimeAsFileTime FileTimeToSystemTime SystemTimeToTzSpecificLocalTime FindFirstFileW FindNextFileW FindClose GetCommandLineW GetCurrentProcessId''',
  'shell32':'''ShellExecuteExW''',
  'user32':'''MessageBoxW''',
  'ws2_32':'''WSAStartup socket bind listen accept recv send closesocket setsockopt getsockname htons ntohs sendto recvfrom WSAIoctl WSAGetLastError connect ioctlsocket select''',
  'bcrypt':'''BCryptGenRandom''',
+ 'advapi32':'''CredWriteW CredReadW CredDeleteW CredFree''',
  'msvcrt':'''malloc calloc realloc free memset memmove memcpy memcmp memchr strlen strcmp strncmp strchr atoi _vsnprintf'''}
 symbols=sorted(set(' '.join(dlls.values()).split()))
 (build/'import_stubs.s').write_text('.text\n'+''.join('.globl '+sym+'\n'+sym+':\n' for sym in symbols)+'ret\n')

@@ -117,6 +117,7 @@ static int percent_full(const Json *j,int i) {
     }return value>=100;
 }
 static void api_reset(sock_t s,Req *r) {
+    if(g_shutdown){json_err(s,"The app is restarting to finish an update.");return;}
     Json req={0};Reset *x=calloc(1,sizeof *x);int *plan=NULL,*after=NULL,*before=NULL;int held=0,started=0,verified=0,needs_force=0;char prior[40]="",iface[8]="",transport[8]="";char save_warning[180]="";
     if(!x){json_err(s,"Not enough memory for a reset.");return;}
     if(r->blen>4096||!jparse(&req,r->body,r->blen)||req.t[0].type!='{'||!jstr(&req,jget(&req,0,"requestId"),x->id,sizeof x->id)||!request_id(x->id)||
@@ -129,6 +130,7 @@ static void api_reset(sock_t s,Req *r) {
     x->force=jtrue(&req,jget(&req,0,"force"));x->force_yes=jtrue(&req,jget(&req,0,"forceYes"));cpy(x->iface,sizeof x->iface,iface);cpy(x->transport,sizeof x->transport,transport);
     if(*x->ip)fmt(x->via,sizeof x->via,"network %s",x->ip);else fmt(x->via,sizeof x->via,"USB%s%s",*iface?" interface ":" automatic",iface);
     plat_lock(1);held=1;g_busy++;char duplicate[1300];
+    if(g_shutdown){cpy(x->error,sizeof x->error,"The app is restarting to finish an update.");goto finish;}
     if(attempt_find(x->id,duplicate,sizeof duplicate)){cpy(x->error,sizeof x->error,"This reset request was already handled. Read the printer again before creating another attempt.");goto finish;}
     char filename[64];fmt(filename,sizeof filename,"%010lld-%s.json",plat_epoch(),x->id);join(x->path,sizeof x->path,g_attemptdir,filename);plat_now(x->ts,sizeof x->ts);cpy(x->status,sizeof x->status,"checking");
     if(!attempt_save(x)){cpy(x->error,sizeof x->error,"Could not save the reset attempt. Nothing was written to the printer.");goto finish;}started=1;

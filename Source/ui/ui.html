@@ -161,6 +161,7 @@ main{max-width:1680px;padding:22px 28px 32px;min-width:0}.top{min-height:48px;ma
 .cons-head{margin-top:0;padding:18px;border-top:3px solid var(--brand);background:var(--cardS);box-shadow:none}.cons-head h2{font-size:24px}.cons-head .badge{font-size:10px}.cons-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.cons-grid>.card{box-shadow:none}.cons-grid h3{font-size:10px;letter-spacing:.13em;margin-bottom:18px}.ringw{grid-template-columns:140px minmax(0,1fr);gap:24px}.ring{width:140px;height:140px}.ring .ctr b{font-size:29px}.pad:last-child{margin-bottom:0}.tkv{height:142px;width:57px}.tanks{max-width:520px;margin:0 auto}.tk span{font-size:11px}.note{padding:12px 14px;font-size:12px;border-radius:10px}.note .nb{line-height:1.65}#result .note{border-width:1px 1px 1px 3px}
 .reports-tools{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.reports-tools input{min-width:0;max-width:360px}.reports-tools select{padding:8px 12px;font-size:12px}.record-count{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}#hist{overflow:auto;margin-top:12px}#hist table{min-width:670px;font-size:12px}th{padding:11px 12px;font-size:10px;background:var(--field);letter-spacing:.08em;color:var(--mut)}td{padding:13px 12px}#hist td:last-child{min-width:210px;max-width:370px;overflow-wrap:anywhere}#hist td:first-child{white-space:nowrap;font-size:10px}#hist .badge{font-size:10px}#hist details{margin-top:5px;font-size:10px}.record-error{margin-top:5px;color:var(--mut);font:11px/1.6 "Segoe UI",sans-serif}
 .dlg{padding:26px;max-height:90vh;overflow-y:auto;border-top:3px solid var(--bad)}.dlg h2{font-size:23px;letter-spacing:-.03em}.dlg label{padding:14px;border:1px solid var(--line2);border-radius:10px;font-size:12px}.dlg label input{flex:none}.dlg .btn{min-width:100px}#toast{max-width:calc(100vw - 32px)}
+.update-intro{background:linear-gradient(110deg,color-mix(in srgb,var(--brand) 8%,var(--card)),var(--card));border-top:3px solid var(--brand)}.update-intro h2{font-size:26px;letter-spacing:-.035em;margin:8px 0}.update-steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.update-steps>span{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:11px;color:var(--mut)}.update-steps b{color:var(--brand);margin-right:7px}.update-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.update-meta{display:flex;gap:20px;flex-wrap:wrap;color:var(--mut);font-size:11px;margin-top:12px}input[type=password]{box-sizing:border-box;min-width:180px;flex:1;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:var(--txt);font:inherit}#app-update-top.has-update{color:var(--brand);border-color:var(--brand)}
 @media(min-width:1001px) and (max-height:850px){main{padding-top:16px;padding-bottom:20px}.top{margin-bottom:14px;min-height:42px}.hero{padding:20px 24px}.hero h2{font-size:28px;margin:6px 0 8px}.hero p{font-size:11px;line-height:1.55;margin-bottom:12px}.printer-art,.printer-art svg{height:145px}.stats{margin:12px 0;gap:12px}.stat{padding:12px 16px}.stat b{font-size:23px}.stat .ic{width:32px;height:32px}.dgrid{grid-template-columns:1.1fr 1fr;margin-top:12px}.dgrid>.card{padding:14px 16px}.dgrid .kv{padding:6px 0;font-size:11px}.dgrid .note{padding:8px 10px;font-size:11px}.dgrid .note .nb{line-height:1.5}.dgrid .sub{font-size:11px}#recent{max-height:210px;overflow:auto}}
 @media(min-width:1500px){.printer-workspace:has(#found.slim){grid-template-columns:250px minmax(0,1fr)}.cons-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.ringw{gap:18px;grid-template-columns:124px minmax(0,1fr)}.ring{width:124px;height:124px}}
 @media(max-width:1100px){.app{grid-template-columns:180px minmax(0,1fr)}.rail{position:sticky;height:100vh;flex-direction:column;padding:20px 10px}.brand{gap:8px}.brand b{font-size:12px}.logo{width:30px;height:30px}.nav{font-size:11px;padding:10px}.hero{grid-template-columns:minmax(0,1fr) 190px;padding:22px}.printer-art{width:190px}.printer-art svg{width:190px}.hero h2{font-size:28px}main{padding:18px}.printer-workspace:has(#found.slim){grid-template-columns:185px minmax(0,1fr);gap:12px}.cons-head>.row:last-child{width:100%}.dgrid{gap:12px}.stat{padding:12px;gap:9px}.stat .ic{width:30px;height:30px}.stat b{font-size:23px}}
@@ -180,13 +181,13 @@ body{background:#fff!important;color:#000}:root,[data-theme]{--card:#fff;--cardS
   <button class="nav" data-p="dash"></button><button class="nav" data-p="printers"></button><button class="nav" data-p="network"></button>
   <div class="rail-label">MONITOR &amp; MANAGE</div>
   <button class="nav" data-p="setup"></button><button class="nav" data-p="audit"></button>
-  <button class="nav" data-p="logs"></button><button class="nav" data-p="reports"></button>
+  <button class="nav" data-p="logs"></button><button class="nav" data-p="reports"></button><button class="nav" data-p="updates"></button>
   <div class="grow"></div>
   <div class="rail-foot"><button class="nav" id="theme"></button><small id="engineNote"></small></div>
 </aside>
 <main>
   <div id="banner"></div>
-  <div class="top"><div><div class="eyebrow">EPSON / SERVICE DESK</div><h1 id="ttl"></h1></div><div class="row noprint"><button class="btn ghost sm" id="upd2" title="Check for a newer printer database and engine"></button><div class="pill" id="pill"><span class="dot"></span><span id="pillt">Checking engine…</span></div></div></div>
+  <div class="top"><div><div class="eyebrow">EPSON / SERVICE DESK</div><h1 id="ttl"></h1></div><div class="row noprint"><button class="btn ghost sm" id="app-update-top">App update</button><button class="btn ghost sm" id="upd2" title="Check for a newer printer database and engine"></button><div class="pill" id="pill"><span class="dot"></span><span id="pillt">Checking engine…</span></div></div></div>
   <div class="print-only" id="ph"></div>
 
   <section class="page" id="p-dash">
@@ -214,6 +215,12 @@ body{background:#fff!important;color:#000}:root,[data-theme]{--card:#fff;--cardS
     <div class="printer-workspace"><div class="grid" id="found"></div><div id="detail" aria-live="polite"></div></div>
   </section>
 
+  <section class="page" id="p-updates">
+    <div class="card update-intro"><div class="eyebrow">GITHUB RELEASES</div><h2>Keep your service desk up to date.</h2><p class="sub">Download verified app releases from your private GitHub repository. Your printer engine, settings and service records stay in place.</p><div class="update-meta"><span>Installed: <b id="app-version">Checking…</b></span><span>Source: reymarklaridabspi/epson-resetter</span></div><div class="update-steps"><span><b>01</b> Check release</span><span><b>02</b> Download &amp; verify SHA-256</span><span><b>03</b> Install &amp; restart</span></div><div id="app-update-result" aria-live="polite"></div><div class="update-actions noprint"><button class="btn" id="app-check">Check app updates</button><button class="btn ghost" id="app-download" hidden>Download update</button><button class="btn" id="app-install" hidden>Install and restart</button><a class="btn ghost" href="https://github.com/reymarklaridabspi/epson-resetter/releases" target="_blank" rel="noopener">View releases</a></div></div>
+    <div class="card"><h2>Update preferences</h2><label class="row" style="margin-top:14px"><input type="checkbox" id="app-auto" checked><span>Check for app updates when this program starts.</span></label><p class="sub">Checks run in the background. Installing an update always waits for your action.</p></div>
+    <div class="card"><h2>Private repository access</h2><p class="sub">This PC's saved GitHub sign-in is used automatically when Git is installed. Otherwise, save a token with access to this repository and <b>Contents: read</b>. Windows Credential Manager protects it for your Windows account.</p><p class="sub" id="app-auth-state"></p><div class="row noprint"><input type="password" id="app-token" aria-label="GitHub release access token" placeholder="GitHub access token" autocomplete="off" spellcheck="false"><button class="btn ghost" id="app-save-token">Save access</button><button class="btn ghost" id="app-remove-token">Remove saved token</button></div></div>
+    <div class="card"><h2>Printer engine updates</h2><p class="sub">The existing Update button checks EWR and its printer database separately. App releases replace only EpsonResetterPro.exe.</p><button class="btn ghost" data-go="dash">View engine and database</button></div>
+  </section>
   <section class="page" id="p-network">
     <div class="card"><h2>Check a printer by address</h2><p class="sub">Use this when the scan misses a printer. Find the IP on the printer's network status sheet.</p>
       <div class="row" style="margin-top:16px"><input type="text" id="ip" placeholder="192.168.1.50" inputmode="decimal" aria-label="Printer IP address"><button class="btn" id="chk">Check address</button></div>
@@ -274,7 +281,7 @@ scan:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4
 usb:'<path d="M12 3v14M12 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 9l4-2v3M12 12l-4-2V7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 warn:'<path d="M12 4l9 16H3zM12 10v4M12 17.2v.2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-const NAMES={dash:"Dashboard",printers:"Printers",network:"Network tools",setup:"Setup guide",audit:"Print Audit",logs:"Logs",reports:"Reports"};
+const NAMES={dash:"Dashboard",printers:"Printers",network:"Network tools",setup:"Setup guide",audit:"Print Audit",logs:"Logs",reports:"Reports",updates:"App updates"};
 let dbMap=null,found=[],cur=null,view=null,busy=false,logTab="act",page="dash",hist=[],engineOk=true,dbCount=null;const locked=new Set();
 
 /* ---------- local service ---------- */
@@ -417,8 +424,8 @@ function errPanel(msg,net){
 function go(p){page=p;$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
   $$(".nav[data-p]").forEach(n=>{if(n.dataset.p===p)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});
   $("#ttl").textContent=NAMES[p];document.title=NAMES[p]+" - Epson Resetter Pro";
-  if(p==="logs")loadLog();if(p==="reports")refreshHist().then(loadHist).catch(e=>toast(e.message,1));if(p==="dash")loadStatus();if(p==="setup")loadSetup();if(p==="audit")loadAudit()}
-$$(".nav[data-p]").forEach(n=>{n.innerHTML=ico(n.dataset.p)+NAMES[n.dataset.p];n.onclick=()=>go(n.dataset.p)});
+  if(p==="logs")loadLog();if(p==="reports")refreshHist().then(loadHist).catch(e=>toast(e.message,1));if(p==="dash")loadStatus();if(p==="setup")loadSetup();if(p==="audit")loadAudit();if(p==="updates")loadAppUpdateStatus()}
+$$(".nav[data-p]").forEach(n=>{n.innerHTML=ico(n.dataset.p==="updates"?"update":n.dataset.p)+NAMES[n.dataset.p];n.onclick=()=>go(n.dataset.p)});
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 ["#scan1","#scan2"].forEach(s=>{$(s).innerHTML=ico("scan")+"Scan USB and network";$(s).onclick=scan});
 $("#i1").innerHTML=ico("db");$("#i2").innerHTML=ico("usb");$("#i3").innerHTML=ico("network");$("#i4").innerHTML=ico("check");
@@ -457,6 +464,37 @@ async function updateEngine(){
   updBusy=false;$("#upd2").disabled=false;drawEngine();
 }
 $("#upd2").onclick=updateEngine;
+let appUpdate=null,appSupported=false,appUpdateBusy=false;
+function drawAppUpdate(){
+  const u=appUpdate||{},available=!!u.available,ready=u.state==="ready";
+  $("#app-check").disabled=appUpdateBusy||!appSupported;$("#app-download").hidden=!available||ready;$("#app-install").hidden=!ready;
+  $("#app-download").disabled=appUpdateBusy;$("#app-install").disabled=appUpdateBusy;
+  $("#app-update-top").classList.toggle("has-update",available);$("#app-update-top").textContent=available?"App update available":"App update";
+  const message=appUpdateBusy?"Working on the app update. Keep this window open…":u.message||u.error||"Check GitHub for a newer app release.";
+  $("#app-update-result").innerHTML=note(appUpdateBusy?"":u.ok===false?"warnb":available?"good":"","update",`<b>${esc(u.latestVersion?"App v"+u.latestVersion:"App updates")}</b><div>${esc(message)}</div>${u.checkedAt?`<div class="sub">Last check: ${esc(u.checkedAt)}</div>`:""}`);
+}
+async function loadAppUpdateStatus(startup){
+  try{const r=await http("/api/appupdate/status");appSupported=!!r.supported;appUpdate=r.update;$("#app-version").textContent="v"+r.currentVersion;$("#app-auto").checked=r.autoCheck;$("#app-auto").disabled=!appSupported;
+    $("#app-auth-state").textContent=r.tokenStored?"An access token is saved in Windows Credential Manager.":"No app-specific token saved. An existing GitHub sign-in will be tried automatically.";
+    if(!appSupported)appUpdate={ok:false,message:"App updates are available in the Windows executable."};drawAppUpdate();
+    if(startup&&r.autoCheck&&appSupported)appUpdateAction("check",true);
+  }catch(e){if(!startup)toast(e.message,1)}
+}
+async function appUpdateAction(action,quiet){
+  if(appUpdateBusy)return;if(action==="install"&&busy){toast("Finish the current printer operation before restarting the app.",1);return}
+  appUpdateBusy=true;drawAppUpdate();
+  try{const r=await http("/api/appupdate/"+action,"");if(r.restarting){$("#app-update-result").innerHTML=note("good","update","<b>Installing and restarting…</b> Your service records are preserved. This window will reconnect automatically.");reconnectAfterUpdate();return}
+    appUpdate=r;drawAppUpdate();if(!quiet||r.available)toast(r.message||r.error||"Update check finished",r.ok===false);
+  }catch(e){if(!quiet)toast(e.message,1)}finally{appUpdateBusy=false;if(!$("#app-update-result").textContent.includes("Installing and restarting"))drawAppUpdate()}
+}
+async function reconnectAfterUpdate(){
+  const started=Date.now();while(Date.now()-started<90000){await new Promise(resolve=>setTimeout(resolve,1000));try{const html=await fetch("/",{cache:"no-store"}).then(r=>r.text()),m=/const T="([0-9a-f]{40})"/.exec(html);if(m&&m[1]!==T){location.reload();return}}catch(e){}}
+  $("#app-update-result").innerHTML=note("warnb","warn","The app has not reconnected yet. Open EpsonResetterPro.exe again and check App updates for the result.");
+}
+$("#app-update-top").onclick=()=>go("updates");$("#app-check").onclick=()=>appUpdateAction("check");$("#app-download").onclick=()=>appUpdateAction("stage");$("#app-install").onclick=()=>appUpdateAction("install");
+$("#app-auto").onchange=async()=>{try{const r=await http("/api/appupdate/preferences",$("#app-auto").checked?"1":"0");if(!r.ok)throw new EwrErr(r.error)}catch(e){toast(e.message,1);loadAppUpdateStatus()}};
+async function saveAppAccess(remove){const input=$("#app-token"),token=remove?"":input.value.trim();if(!remove&&!token){toast("Enter a GitHub access token first.",1);return}try{const r=await http("/api/appupdate/token",token);input.value="";if(!r.ok)throw new EwrErr(r.error);toast(remove?"Saved token removed":"Access saved in Windows Credential Manager");loadAppUpdateStatus()}catch(e){input.value="";toast(e.message,1)}}
+$("#app-save-token").onclick=()=>saveAppAccess(false);$("#app-remove-token").onclick=()=>saveAppAccess(true);
 async function loadStatus(){
   try{const s=await http("/api/status");engineOk=s.engine&&s.database;const p=$("#pill");p.className="pill "+(engineOk?"ok":"bad");
     $("#pillt").textContent=engineOk?"Engine ready · offline":"Engine not found";$("#engineNote").textContent=engineOk?"Version "+s.version:"Check the engine folder";
@@ -888,7 +926,7 @@ setInterval(beat,4000);document.addEventListener("visibilitychange",beat);
 (async()=>{
   if(T==="__TOKEN__"){$("#banner").innerHTML='<div class="banner"><div><b>This page was opened as a file.</b> Start <b>EpsonResetterPro.exe</b> instead. It opens this window with the printer service running.</div></div>';return}
   try{await refreshHist()}catch(e){hist=[];toast("Service history could not be loaded: "+e.message,1)}
-  loadSettings();go("dash");
+  loadSettings();go("dash");loadAppUpdateStatus(true);
 })();
 </script>
 </body></html>

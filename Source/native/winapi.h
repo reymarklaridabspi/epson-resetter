@@ -12,6 +12,10 @@ typedef struct { uint16_t family, port; uint32_t addr; unsigned char zero[8]; } 
 extern D GetModuleFileNameW(H, wchar_t *, D); extern void ExitProcess(D); extern D GetLastError(void);
 extern unsigned long long GetTickCount64(void); extern void GetLocalTime(void *); extern void Sleep(D);
 extern H CreateMutexW(void *, B, const wchar_t *); extern B ReleaseMutex(H); extern B CloseHandle(H);
+extern D GetCurrentProcessId(void);
+typedef struct { D flags, type; wchar_t *target, *comment; uint64_t written; D size; unsigned char *blob; D persist, count; void *attributes; wchar_t *alias, *user; } Credential;
+extern B CredWriteW(const Credential *, D); extern B CredReadW(const wchar_t *, D, D, Credential **);
+extern B CredDeleteW(const wchar_t *, D, D); extern void CredFree(void *);
 extern D GetFileAttributesW(const wchar_t *); extern B CreateDirectoryW(const wchar_t *, void *);
 extern B MoveFileExW(const wchar_t *, const wchar_t *, D); extern B DeleteFileW(const wchar_t *);
 extern H CreateFileW(const wchar_t *, D, D, void *, D, D, H); extern B ReadFile(H, void *, D, D *, void *);
