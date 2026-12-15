@@ -61,7 +61,9 @@ try:
             ["--force-yes", "--json", "--no-update", "--model", "L5290"],
             ["--info", "--ip", "192.168.3.142"]]
     for a in good:
-        s, j = run(tok, a); check("allowed " + " ".join(a), s == 200 and j.get("ok") is True, str(j)[:120])
+        s, j = run(tok, a)
+        write = "--yes" in a or "--force-yes" in a
+        check(("direct write blocked " if write else "allowed ") + " ".join(a), s == 200 and j.get("ok") is (not write), str(j)[:120])
     bad = [["--list", "--evil"], ["--list", "--list"], ["--yes"], ["--force-yes"],
            ["--yes", "--force-yes", "--json", "--no-update", "--model", "L5290"],   # two write verbs at once: rejected
            ["--yes", "--json", "--no-update", "--model", "L5290", "--ip", "1.2.3.4", "--interface", "1"],   # both a network address and a pinned interface at once: contradictory, still rejected
@@ -130,9 +132,11 @@ try:
     # ---- history + log
     check("history empty", json.loads(req("GET", "/api/history", token=tok)[1]) == [])
     h = [{"type": "read", "model": "L5290", "ts": "2026-01-01T00:00:00"}]
-    check("history save", json.loads(req("POST", "/api/history", json.dumps(h), token=tok)[1])["ok"])
-    check("history reload", json.loads(req("GET", "/api/history", token=tok)[1]) == h)
-    check("history rejects non-array", json.loads(req("POST", "/api/history", '{"x":1}', token=tok)[1])["ok"] is False)
+    check("history append", json.loads(req("POST", "/api/history", json.dumps(h[0]), token=tok)[1])["ok"])
+    saved = json.loads(req("GET", "/api/history", token=tok)[1])
+    check("history reload with server timestamp", len(saved) == 1 and saved[0]["model"] == "L5290" and saved[0]["ts"] != h[0]["ts"])
+    check("history rejects replacement array", json.loads(req("POST", "/api/history", json.dumps(h), token=tok)[1])["ok"] is False)
+    check("history rejects invalid object", json.loads(req("POST", "/api/history", '{"x":1}', token=tok)[1])["ok"] is False)
     req("POST", "/api/log", "RESET verified: test\nsecond line\x07", token=tok)
     logs = req("GET", "/api/logs", token=tok)[1].decode()
     check("log has typed entry", re.search(r"\] RESET verified: test", logs) is not None)

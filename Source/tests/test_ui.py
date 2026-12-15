@@ -40,7 +40,7 @@ try:
         # scan -> two printers; USB one needs the second interface
         pg.click("#scan1"); pg.wait_for_selector("[data-i]")
         cards = pg.inner_text("#found"); check("scan lists USB and network", "L3150" in cards and "L6170" in cards and "L5290" in cards and "192.168.3.142" in cards, cards)
-        pg.wait_for_selector("#s-usb:text-is('2')", state='attached'); pg.wait_for_selector("#s-net:text-is('1')", state='attached'); check("dashboard counters updated", True)
+        pg.wait_for_selector("#s-usb:text-is('3')", state='attached'); pg.wait_for_selector("#s-net:text-is('1')", state='attached'); check("dashboard counters include unidentified USB candidate", True)
         pg.click("[data-i='0']"); pg.wait_for_selector("#rd"); pg.wait_for_timeout(300)
         d = pg.inner_text("#detail"); check("USB read fell back to interface 2", "USB interface 2" in d and "X8H5041101" in d, d[:200])
         check("ink + pads rendered", "72%" in d and "Cyan" in d and "Main Pad Counter" in d and "Service limit reached" in d)
@@ -54,7 +54,7 @@ try:
         check("the real call for this printer never sends --interface (that disables the engine's fallback)", dryrun_lines and all("--interface" not in ln for ln in dryrun_lines), dryrun_lines)
         pg.click("[data-p=printers]")
         # network printer: reset flow
-        pg.click("[data-i='2']"); pg.wait_for_selector("#detail:has-text('Network 192.168.3.142')"); pg.wait_for_timeout(300)
+        pg.click("[data-i='3']"); pg.wait_for_selector("#detail:has-text('Network 192.168.3.142')"); pg.wait_for_timeout(300)
         pg.click("#rst"); check("confirm needs tick", pg.is_disabled("#myes")); pg.check("#mchk"); pg.screenshot(path="/tmp/ui_modal.png")
         pg.click("#myes"); pg.wait_for_selector("#result .good"); r = pg.inner_text("#result")
         check("reset verified: one short line, byte list tucked away", "Reset verified" in r and "2 counter bytes confirmed" in r and "0030" not in r and pg.locator("#result details[open]").count() == 0, r)
@@ -69,7 +69,7 @@ try:
         check("activity log has scan/run/reset", "SCAN" in lg and "RUN" in lg and "[WRITE]" in lg and "RESET" in lg and "verified" in lg, lg[-400:])
         check("raw engine output hidden by default", '"type": "result"' not in lg)
         pg.check("#raw"); pg.wait_for_timeout(300); check("engine output shown on request", '"type": "result"' in pg.inner_text("#logbox"))
-        pg.click("[data-t=trace]"); pg.wait_for_timeout(300); check("trace tab explains missing trace", "no trace" in pg.inner_text("#logbox").lower() or "trace" in pg.inner_text("#logbox").lower())
+        pg.click("[data-t=trace]"); pg.wait_for_selector("#logbox:has-text('trace')"); check("trace tab explains missing trace", "trace" in pg.inner_text("#logbox").lower())
         with pg.expect_download() as dl: pg.click("#lsave")
         check("log save downloads", dl.value.suggested_filename.endswith(".txt"))
         pg.click("[data-t=act]"); pg.screenshot(path="/tmp/ui_logs.png")
@@ -84,7 +84,7 @@ try:
         pg.fill("#ip", "192.168.3.142"); pg.click("#chk"); pg.wait_for_selector("#use"); pg.click("#use"); pg.wait_for_selector("#detail:has-text('Network 192.168.3.142')")
         check("check-by-IP flows into a read", True)
         # SNMP range scan from the Printers page
-        pg.click("#scan2"); pg.wait_for_selector("#found:has-text('L3150')"); pg.wait_for_selector("#scanmsg:has-text('Found 2 USB')")   # normal scan first, so we can check range hits are added to it
+        pg.click("#scan2"); pg.wait_for_selector("#found:has-text('L3150')"); pg.wait_for_selector("#scanmsg:has-text('Found 3 USB')")   # includes the unidentified USB candidate
         def open_ranges():
             if not pg.evaluate("document.querySelector('#rcard').open"): pg.click("#rcard > summary")
         pg.click("[data-p=printers]"); check("range scanner starts collapsed (saves space)", not pg.is_visible("#ranges")); open_ranges(); check("range card present", pg.is_visible("#ranges") and pg.is_visible("#rscan"))
@@ -265,7 +265,7 @@ try:
         p = start({"FAKE_MODE": mode}, erp_dir=os.path.join(ROOT, "tests"))
         with sync_playwright() as pw:
             b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(f"http://127.0.0.1:{PORT}/")
-            pg.click("#scan1"); pg.wait_for_selector("[data-i]"); pg.click("[data-i='2']"); pg.wait_for_selector("#detail .warnb"); pg.wait_for_timeout(500)   # [2] is the network printer; [0] USB (L3150), [1] USB (L6170)
+            pg.click("#scan1"); pg.wait_for_selector("[data-i]"); pg.click("[data-i='3']"); pg.wait_for_selector("#detail .warnb"); pg.wait_for_timeout(500)   # [2] is an unidentified USB candidate; [3] is network
             d = pg.inner_text("#detail"); check(label + ": friendly USB guidance", "will not share its counters" in d and "USB cable" in d, d[:300])
             check(label + ": no raw engine error dumped", "run EWR again" not in d)
             check(label + ": card marked locked", "Locked over network" in pg.inner_text("#found"))

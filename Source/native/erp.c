@@ -3,10 +3,8 @@
  * A small, dependency-free local web server. It serves the interface to an
  * app-style Edge/Chrome window on 127.0.0.1, runs the official EWR engine on
  * request (only with a strict argument whitelist), and keeps the activity log
- * and service history on disk. All printer logic lives in the interface code;
- * this program never interprets printer data. The one exception is the SNMP
- * range scan (see "SNMP range scan" below), which only frames and unframes SNMP
- * packets and hands the printers' own text answers to the interface unchanged.
+ * and service history on disk. The backend owns the complete reset transaction
+ * and durable attempt records. The interface handles presentation and discovery.
  */
 #include "plat.h"
 #include "snmp.h"
@@ -21,7 +19,7 @@
 extern const unsigned char UI_HTML[];
 extern const unsigned UI_HTML_LEN;
 
-#define VERSION "1.3.5"
+#define VERSION "1.4.0"
 #define MAX_HDR 16384
 #define MAX_BODY (2u * 1024u * 1024u)
 #define IDLE_MS 150000LL
@@ -353,6 +351,7 @@ static void api_run(sock_t s, Req *r) {
         size_t L = strlen(lines[n - 1]); if (L && lines[n - 1][L - 1] == '\r') lines[n - 1][L - 1] = 0;
     }
     if (*p || !args_ok(lines, n, &write)) { logf_("WARN", "rejected engine request"); json_err(s, "That engine command is not allowed."); return; }
+    if (write) { json_err(s, "Direct engine writes are disabled. Use the verified reset workflow."); return; }
     if (!plat_exists(g_eng)) { json_err(s, "The EWR engine was not found. Keep the 'engine' folder (ewr.exe and database.json) next to this program."); return; }
     char cmd[400]; cmd[0] = 0; for (int i = 0; i < n; i++) { size_t u = strlen(cmd); fmt(cmd + u, sizeof cmd - u, "%s%s", u ? " " : "", lines[i]); }
     plat_lock(1); g_busy++;
@@ -367,6 +366,8 @@ static void api_run(sock_t s, Req *r) {
     b_str(&b, t); if (out) b_json(&b, out, on); b_str(&b, "\"}");
     respond(s, 200, "application/json", b.p, b.n, 0); free(b.p); free(out);
 }
+
+#include "reset.h"
 
 /* ---- /api/rangescan, /api/settings ---- */
 static void api_rangescan_start(sock_t s, Req *r) {
@@ -523,13 +524,9 @@ static void handle(sock_t s) {
     else if (get && !strcmp(r.path, "/api/logs")) send_file(s, g_logfile, 300000, "text/plain", "");
     else if (get && !strcmp(r.path, "/api/trace")) send_file(s, g_trace, 300000, "text/plain", "");
     else if (get && !strcmp(r.path, "/api/db")) send_file(s, g_db, 16u * 1024u * 1024u, "application/json", "{}");
-    else if (get && !strcmp(r.path, "/api/history")) send_file(s, g_histfile, 1200000, "application/json", "[]");
-    else if (post && !strcmp(r.path, "/api/history")) {
-        const char *q = r.body; while (*q == ' ' || *q == '\n' || *q == '\r' || *q == '\t') q++;
-        if (r.blen > 1048576 || *q != '[') { json_err(s, "History rejected."); }
-        else if (!plat_write(g_histfile, r.body, r.blen)) { logf_("ERR", "could not save history"); json_err(s, "Could not save the service history."); }
-        else respond(s, 200, "application/json", "{\"ok\":true}", 11, 0);
-    }
+    else if (get && !strcmp(r.path, "/api/history")) history_get(s);
+    else if (post && !strcmp(r.path, "/api/history")) history_append(s, &r);
+    else if (post && !strcmp(r.path, "/api/reset")) api_reset(s, &r);
     else if (post && !strcmp(r.path, "/api/log")) {
         if (r.blen > 16384) { json_err(s, "Too long."); goto done; }
         for (size_t i = 0; i < r.blen; i++) if ((unsigned char)r.body[i] < 0x20 && r.body[i] != '\n') r.body[i] = ' ';
@@ -612,6 +609,7 @@ int erp_main(void) {
     if (!writable(g_data)) { join(g_data, sizeof g_data, plat_fallback_dir(), "EpsonResetterPro"); plat_mkdir(g_data); }
     join(g_logfile, sizeof g_logfile, g_data, "activity.log"); join(g_histfile, sizeof g_histfile, g_data, "history.json"); join(g_mapfile, sizeof g_mapfile, g_data, "audit_map.json");
     join(g_setfile, sizeof g_setfile, g_data, "settings.json"); join(g_portfile, sizeof g_portfile, g_data, "port.txt"); join(g_profile, sizeof g_profile, g_data, "window");
+    join(g_attemptdir, sizeof g_attemptdir, g_data, "attempts"); plat_mkdir(g_attemptdir);
     if (!plat_single_instance()) {                                   /* already running: just open another window */
         size_t n = 0; char *p = plat_read_tail(g_portfile, 16, &n);
         if (p) { fmt(url, sizeof url, "http://127.0.0.1:%d/", atoi(p)); free(p); plat_open_ui(url, g_profile); }

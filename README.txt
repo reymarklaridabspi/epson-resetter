@@ -1,8 +1,10 @@
-EPSON RESETTER PRO 1.3.5   (fix: the Update check used a command that silently skips it)
+EPSON RESETTER PRO 1.4.0   (new workspace design, printer identity, reliable reset records)
 ==========================================================================================
 Standalone Windows program. Front end for the official EWR engine (engine\ewr.exe, Apache-2.0).
 USB + network detection, ink and waste-pad readings, verified waste-pad reset,
 printable activity log, engine trace and service records.
+NEW in 1.4: refreshed dashboard with printer artwork and CMYK accents, a separate selected-printer
+panel, light/dark themes, responsive layouts, and service-record search and filters.
 NEW in 1.2: Scan address ranges (printers on other subnets), Setup guide and Print Audit (who printed how many
 pages, checked against each printer's own counter). IT staff: read IT_README.txt.
 
@@ -16,6 +18,7 @@ START
 WHERE THINGS ARE SAVED   (folder "data" next to the exe; if that is read-only: %LocalAppData%\EpsonResetterPro)
   activity.log   every action, every engine command and its raw output (Logs page: view, copy, save, print)
   history.json   every reading and reset (Reports page: print or CSV)
+  attempts\     separate server-owned reset records, including refusals and unconfirmed outcomes
   settings.json  SNMP community, last scanned ranges, tracked printers, shared folder (plain text; the community is never written to the log)
   audit_map.json which Windows print queue belongs to which printer counter (Print Audit page)
   Collected print-audit files are in C:\\ProgramData\\EpsonResetterPro\\audit (see IT_README.txt).
@@ -27,7 +30,18 @@ USING A NEWER ENGINE
 SAFETY
   - A reset only zeroes the counters. Clean or replace the physical waste ink pad, otherwise ink can leak.
   - Reset is offered when the pad limit is reached. "Reset anyway" needs an explicit tick.
-  - Network resets re-check the printer's serial number first. Every reset is read back and verified.
+  - Every reset re-checks the printer's model and serial number, including USB resets.
+  - Same-model USB interfaces are probed separately and grouped only when their serial numbers match.
+    Interfaces that cannot be identified remain separate candidates; they are never silently merged.
+  - The backend locks the complete check/write/verify sequence. Another window cannot insert an engine
+    request between those steps. Direct engine writes through the general command endpoint are refused.
+  - Every valid reset attempt is saved before printer operations begin, then updated with its outcome.
+    If an attempt cannot be saved, no reset runs. Interrupted/uncertain writes are never labeled verified.
+  - Reports include errors, attempt IDs and the engine backup folder. The attempt JSON also preserves
+    preflight data and the exact engine result. Existing history is kept; browser windows append readings.
+  - Duplicate request IDs cannot run twice. Force write still needs a separate confirmation, and the
+    backend requires a matching recent normal-reset refusal; that escalation can only be consumed once.
+  - Every reset is read back and verified. Turn the printer off and on, then read it again afterward.
   - The program only listens on 127.0.0.1 and refuses requests without its per-launch key.
   Use only on printers you own or service.
 
@@ -85,6 +99,13 @@ DEPLOYING TO MANY PCS
 
 BUILD FROM SOURCE   (Linux/WSL with gcc, binutils, Python 3 + Pillow)
   python3 Source/tools/gen_ui.py && python3 Source/tools/build_win.py   -> Source/out/EpsonResetterPro.exe
-  Tests: sh Source/tools/test_build.sh && /tmp/snmp_test && python3 Source/tests/test_host.py && python3 Source/tests/test_ui.py
+  Full verification (Linux/WSL): sh Source/tools/verify.sh
+  The verification script uses a cached Python environment for Pillow and Playwright, builds the native
+  test host, runs SNMP/collector/host/reset/browser checks, and builds Source/out/EpsonResetterPro.exe.
+  If Chromium reports missing Linux libraries: run playwright install-deps chromium in that environment.
+  Windows executable smoke test (after building):
+    powershell -NoProfile -ExecutionPolicy Bypass -File Source\tests\test_windows.ps1
+  This runs in an isolated temporary folder with no engine and cannot contact a printer.
     (test_ui.py also needs: pip install playwright && playwright install chromium)
-    The tests use a fake engine and fake SNMP agents. They have NOT been run against real printers or a Windows build.
+    The automated reset tests use a fake engine and fake SNMP agents. They do not establish real-printer
+    compatibility. Test the finished Windows build with the printers you service before fleet deployment.

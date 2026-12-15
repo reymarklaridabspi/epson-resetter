@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Browser checks for serial-based USB identity and a lost reset response."""
+import contextlib
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / "out/review"
+ART.mkdir(parents=True, exist_ok=True)
+checks = 0
+
+
+def check(label, condition):
+    global checks
+    checks += 1
+    assert condition, label
+
+
+@contextlib.contextmanager
+def host(mode, **extra):
+    with tempfile.TemporaryDirectory(prefix="erp-identity-ui-") as folder:
+        root = Path(folder); (root / "engine").mkdir()
+        for name, source in [("ewr", ROOT / "tests/engine/ewr"), ("database.json", ROOT.parent / "engine/database.json")]:
+            shutil.copy2(source, root / "engine" / name)
+        (root / "engine/ewr").chmod(0o755)
+        sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
+        env = dict(os.environ, ERP_DIR=folder, ERP_NOUI="1", ERP_PORT=str(port), FAKE_MODE=mode, FAKE_FULL="1")
+        env.update(extra)
+        proc = subprocess.Popen(["/tmp/erp_test"], env=env, stderr=subprocess.PIPE)
+        try:
+            for _ in range(100):
+                try:
+                    with socket.create_connection(("127.0.0.1", port), .1): break
+                except OSError: time.sleep(.05)
+            yield root, f"http://127.0.0.1:{port}/"
+        finally:
+            proc.terminate(); proc.wait(timeout=5)
+            diagnostic = proc.stderr.read().decode()
+            check("no sanitizer error", "ERROR: AddressSanitizer" not in diagnostic and "runtime error:" not in diagnostic)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    try:
+        with host("same-model") as (root, url):
+            pg = browser.new_page(viewport={"width": 1440, "height": 900}); errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            pg.goto(url); pg.wait_for_selector("#s-db:has-text('1,450')"); pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(300); pg.screenshot(path=str(ART / "dashboard-dark.png"), full_page=True)
+            pg.click("#scan1"); pg.wait_for_selector("#found [data-i='3']")
+            cards = pg.locator("#found .pc").filter(has_text="L3150")
+            check("two physical same-model printers stay separate", cards.count() == 2 and "USB-ONE" in cards.nth(0).inner_text() and "USB-TWO" in cards.nth(1).inner_text())
+            cards.nth(1).locator("button").click(); pg.wait_for_selector("#detail:has-text('USB-TWO')")
+            check("selected printer serial and connection displayed", "USB interface 2" in pg.inner_text("#detail"))
+            pg.screenshot(path=str(ART / "printer-dark.png"), full_page=True)
+            check("selected printer highlighted", pg.locator("#found .is-selected").count() == 1 and "USB-TWO" in pg.inner_text("#found .is-selected"))
+            pg.click("#theme"); pg.wait_for_timeout(300); pg.screenshot(path=str(ART / "printer-light.png"), full_page=True)
+            pg.set_viewport_size({"width":390,"height":844})
+            check("small-window printer layout stays inside viewport", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            pg.screenshot(path=str(ART / "printer-mobile.png"), full_page=True)
+            pg.set_viewport_size({"width":1440,"height":900}); pg.click("#theme")
+            pg.click("#rst"); check("fresh maintenance confirmation required", pg.is_disabled("#myes")); pg.check("#mchk")
+            # Complete the backend operation, then simulate losing its HTTP response.
+            def drop_response(route): route.fetch(); route.abort()
+            pg.route("**/api/reset", drop_response)
+            pg.click("#myes"); pg.wait_for_selector("#result:has-text('before another reset')")
+            check("lost response is not reported as success", "Reset verified" not in pg.inner_text("#result"))
+            pg.click("[data-p=reports]"); pg.wait_for_selector("#hist:has-text('Reset verified')")
+            pg.screenshot(path=str(ART / "reports-dark.png"), full_page=True)
+            pg.fill("#histsearch", "NONEXISTENT"); check("report search filters records", pg.locator("#hist tbody tr").count() == 0)
+            pg.fill("#histsearch", "USB-TWO"); pg.select_option("#histtype", "reset"); check("report filters find the selected printer reset", pg.locator("#hist tbody tr").count() == 1)
+            records = [json.loads(p.read_text()) for p in (root / "data/attempts").glob("*.json")]
+            check("backend completes and saves independently of browser response", len(records) == 1 and records[0]["ok"] and records[0]["serial"] == "USB-TWO" and records[0]["via"] == "USB interface 2")
+            check("no browser exception", not errors)
+            pg.close()
+        with host("composite") as (_, url):
+            pg = browser.new_page(); pg.goto(url); pg.click("#scan1"); pg.wait_for_selector("#found [data-i='2']")
+            cards = pg.locator("#found .pc").filter(has_text="L3150")
+            check("same serial interfaces form one physical printer", cards.count() == 1 and "2 interfaces" in cards.inner_text() and "USB-ONE" in cards.inner_text())
+            pg.close()
+        with host("noserial") as (_, url):
+            pg = browser.new_page(); pg.goto(url); pg.click("#scan1"); pg.wait_for_selector("#found [data-i='3']")
+            pg.click("[data-i='3']"); pg.wait_for_selector("#detail:has-text('did not provide a serial number')")
+            check("missing serial visibly blocks reset", pg.locator("#rst").count() == 0 and pg.locator("#detail button:has-text('Reset waste pad')").is_disabled())
+            pg.close()
+        for update in ("uptodate", "updated", "offline", "newer"):
+            with host("", FAKE_UPDATE=update) as (_, url):
+                pg = browser.new_page(viewport={"width":1366,"height":768})
+                pg.goto(url); pg.wait_for_selector("#s-db:has-text('1,450')")
+                pg.click("#upd2"); pg.wait_for_selector("#toast .t"); pg.wait_for_selector("#upd3:not([disabled])")
+                dimensions = pg.evaluate("({height:document.documentElement.scrollHeight,viewport:innerHeight,hero:document.querySelector('.hero').offsetHeight,engine:document.querySelector('.dgrid').offsetHeight})")
+                check("compact dashboard fits after " + update + ": " + str(dimensions), dimensions["height"] <= dimensions["viewport"] + 2)
+                if update == "newer":
+                    pg.screenshot(path=str(ART / "dashboard-update-light.png"), full_page=True)
+                    pg.set_viewport_size({"width":390,"height":844})
+                    check("small-window dashboard stays inside viewport", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                pg.close()
+    finally: browser.close()
+print(f"{checks} USB identity/browser recovery checks passed")

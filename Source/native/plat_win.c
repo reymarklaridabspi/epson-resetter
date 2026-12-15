@@ -20,7 +20,15 @@ static void u8(const wchar_t *s, char *out, size_t cap) {
 static size_t wlen(const wchar_t *s) { size_t n = 0; while (s[n]) n++; return n; }
 
 /* ---- sockets ---- */
-int plat_net_init(void) { unsigned char d[512]; return WSAStartup(0x0202, d) == 0; }
+int plat_net_init(void) {
+    /* Initialize both locks before HTTP workers exist. Lazy initialization in
+     * two simultaneous first requests can otherwise create different mutexes. */
+    for (int i = 0; i < 2; i++) {
+        if (!g_mu[i]) g_mu[i] = CreateMutexW(NULL, 0, NULL);
+        if (!g_mu[i]) return 0;
+    }
+    unsigned char d[512]; return WSAStartup(0x0202, d) == 0;
+}
 sock_t plat_listen_local(int *port) {
     uintptr_t s = socket(2, 1, 6); if (s == SOCK_BAD) return SOCK_BAD;
     SockAddr a; memset(&a, 0, sizeof a); a.family = 2; a.port = htons((uint16_t)*port);
@@ -104,8 +112,11 @@ int plat_write(const char *path, const void *d, size_t n) {
     memcpy(t, p, L * sizeof *t); t[L] = L'.'; t[L + 1] = L't'; t[L + 2] = L'm'; t[L + 3] = L'p'; t[L + 4] = 0;
     H f = CreateFileW(t, 0x40000000u, 0, NULL, 2, 0x80, NULL); int ok = 0;
     if (f != BAD_HANDLE) {
-        D k = 0; ok = WriteFile(f, d, (D)n, &k, NULL) && k == (D)n; FlushFileBuffers(f); CloseHandle(f);
-        if (ok) ok = MoveFileExW(t, p, 1 | 8); else DeleteFileW(t);
+        D k = 0; ok = WriteFile(f, d, (D)n, &k, NULL) && k == (D)n;
+        if (ok) ok = FlushFileBuffers(f);
+        CloseHandle(f);
+        if (ok) ok = MoveFileExW(t, p, 1 | 8);
+        if (!ok) DeleteFileW(t);
     }
     free(t); free(p); return ok;
 }
