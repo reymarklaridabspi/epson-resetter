@@ -73,10 +73,9 @@ UPDATING THE PRINTER DATABASE AND THE ENGINE   (Update button, top right of ever
 UPDATING THIS APP FROM GITHUB   (App update button, or App updates in the sidebar)
   1. App updates are separate from EWR engine/database updates. The app checks in the background
      when it starts; turn this off under App updates > Update preferences if you prefer manual checks.
-  2. This repository is private: reymarklaridabspi/epson-resetter. This PC's existing Git Credential
-     Manager sign-in is tried automatically. On other PCs, save a GitHub token with access to this
-     repository and Contents: read under Private repository access. It is stored only in Windows
-     Credential Manager for your Windows account, never in source, settings, logs or the executable.
+  2. This repository is public: reymarklaridabspi/epson-resetter. Update checks and downloads do not
+     require a GitHub sign-in or token. Optional saved access is stored only in Windows Credential
+     Manager for your Windows account, never in source, settings, logs or the executable.
   3. Choose Download update. Only a newer stable release is accepted. Its executable must match
      SHA256SUMS.txt and GitHub's asset digest when supplied. An incomplete/bad download is not installed.
   4. Choose Install and restart after finishing printer work. The backend waits for the current
