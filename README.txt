@@ -1,11 +1,18 @@
-EPSON RESETTER PRO 1.7.0   (Verified engine updates and guided service)
+EPSON RESETTER PRO 1.8.0   (Refreshed workspace and accessible navigation)
 
 GIVING THIS APP TO ANOTHER USER
-  Download EpsonResetterPro-1.7.0-win-x64.zip from GitHub Releases, extract the entire ZIP
+  Download EpsonResetterPro-1.8.0-win-x64.zip from GitHub Releases, extract the entire ZIP
   into a writable folder, then run EpsonResetterPro.exe. Do not run it from inside the ZIP.
   Keep the engine folder beside the EXE: engine/ewr.exe and engine/database.json are required.
   The standalone EXE release asset is for updating an existing installation, not a fresh install.
   Distribute the release ZIP, not your working folder, logs, service history or printer backups.
+
+WORKSPACE DESIGN AND ACCESSIBILITY
+  Pages include task descriptions, visible field labels and consistent action buttons.
+  Small windows use the navigation menu at the top left; Escape closes it.
+  Reset confirmations keep keyboard focus inside the dialog and restore it when cancelled.
+  Use Enter to check a printer IP address, and arrow keys to switch between log tabs.
+  Service history distinguishes an empty history from a search with no matches.
 
 PRINTER HEALTH AND GUIDED SERVICE
   After a read, the health summary shows the highest reported waste counter, lowest reported ink,
