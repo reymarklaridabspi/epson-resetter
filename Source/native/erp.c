@@ -19,7 +19,7 @@
 extern const unsigned char UI_HTML[];
 extern const unsigned UI_HTML_LEN;
 
-#define VERSION "1.5.0"
+#define VERSION "1.6.0"
 #define MAX_HDR 16384
 #define MAX_BODY (2u * 1024u * 1024u)
 #define IDLE_MS 150000LL

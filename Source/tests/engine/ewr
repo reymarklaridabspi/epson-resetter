@@ -29,6 +29,10 @@ def out(ok, data=None, code=0, **k):
             data["printer"]["serial"] = "USB-ONE" if mode == "composite" or a[a.index("--interface")+1] == "1" else "USB-TWO"
         if mode == "badplan": data["planned_writes"].append(data["planned_writes"][0].copy())
         if mode == "percentonly": data["pads"] = [{"name":"Main Pad", "used":None, "max":None, "percent":100.5}]
+        if mode == "nearfull": data["pads"] = [{"name":"Main Pad", "used":850, "max":1000, "percent":85}]
+        if mode == "missinghealth":
+            data["pads"] = [{"name":"Main Pad", "used":None, "max":None, "percent":None}]
+            data["inks"] = []
     if data and verb in ("reset", "force-reset"):
         if mode == "badverify": data["after"][0]["value"] = 23
         if mode == "missingbefore": data.pop("before", None)

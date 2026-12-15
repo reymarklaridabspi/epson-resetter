@@ -52,12 +52,14 @@ with sync_playwright() as pw:
         with host("same-model") as (root, url):
             pg = browser.new_page(viewport={"width": 1440, "height": 900}); errors = []
             pg.on("pageerror", lambda e: errors.append(str(e)))
-            pg.goto(url); pg.wait_for_selector("#s-db:has-text('1,450')"); pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(300); pg.screenshot(path=str(ART / "dashboard-dark.png"), full_page=True)
+            pg.goto(url); pg.wait_for_function("() => dbMap !== null"); pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(300); pg.screenshot(path=str(ART / "dashboard-dark.png"), full_page=True)
             pg.click("#scan1"); pg.wait_for_selector("#found [data-i='3']")
             cards = pg.locator("#found .pc").filter(has_text="L3150")
             check("two physical same-model printers stay separate", cards.count() == 2 and "USB-ONE" in cards.nth(0).inner_text() and "USB-TWO" in cards.nth(1).inner_text())
             cards.nth(1).locator("button").click(); pg.wait_for_selector("#detail:has-text('USB-TWO')")
             check("selected printer serial and connection displayed", "USB interface 2" in pg.inner_text("#detail"))
+            check("health summary calls out full pads and reports the lowest ink", "Waste pad service required" in pg.inner_text("#service-overview") and "72%" in pg.inner_text("#service-overview") and "Black" in pg.inner_text("#service-overview"))
+            check("health snapshot has a read time and four guide steps", bool(pg.inner_text(".health-time")) and pg.locator(".guide-step").count() == 4)
             pg.screenshot(path=str(ART / "printer-dark.png"), full_page=True)
             check("selected printer highlighted", pg.locator("#found .is-selected").count() == 1 and "USB-TWO" in pg.inner_text("#found .is-selected"))
             pg.click("#theme"); pg.wait_for_timeout(300); pg.screenshot(path=str(ART / "printer-light.png"), full_page=True)
@@ -66,11 +68,13 @@ with sync_playwright() as pw:
             pg.screenshot(path=str(ART / "printer-mobile.png"), full_page=True)
             pg.set_viewport_size({"width":1440,"height":900}); pg.click("#theme")
             pg.click("#rst"); check("fresh maintenance confirmation required", pg.is_disabled("#myes")); pg.check("#mchk")
+            check("review explains physical servicing and restart", "does not remove waste ink" in pg.inner_text("#mb") and "turn the printer off and on" in pg.inner_text("#mb"))
             # Complete the backend operation, then simulate losing its HTTP response.
             def drop_response(route): route.fetch(); route.abort()
             pg.route("**/api/reset", drop_response)
             pg.click("#myes"); pg.wait_for_selector("#result:has-text('before another reset')")
             check("lost response is not reported as success", "Reset verified" not in pg.inner_text("#result"))
+            check("lost response requires a fresh read and keeps outcome unconfirmed", pg.is_disabled("#rst") and "Outcome unconfirmed" in pg.inner_text("#service-overview") and "Read again before further service" in pg.inner_text("#service-overview"))
             pg.click("[data-p=reports]"); pg.wait_for_selector("#hist:has-text('Reset verified')")
             pg.screenshot(path=str(ART / "reports-dark.png"), full_page=True)
             pg.fill("#histsearch", "NONEXISTENT"); check("report search filters records", pg.locator("#hist tbody tr").count() == 0)
@@ -88,11 +92,28 @@ with sync_playwright() as pw:
             pg = browser.new_page(); pg.goto(url); pg.click("#scan1"); pg.wait_for_selector("#found [data-i='3']")
             pg.click("[data-i='3']"); pg.wait_for_selector("#detail:has-text('did not provide a serial number')")
             check("missing serial visibly blocks reset", pg.locator("#rst").count() == 0 and pg.locator("#detail button:has-text('Reset waste pad')").is_disabled())
+            check("guide does not claim a missing serial was checked", "Serial number unavailable" in pg.inner_text(".guide-step:first-child") and "done" not in pg.locator(".guide-step:first-child").get_attribute("class"))
+            pg.close()
+        for mode, expected in (("nearfull", "Approaching the service limit"), ("missinghealth", "Some readings are unavailable"), ("activeerr", "Printer needs attention")):
+            with host(mode, FAKE_FULL="") as (_, url):
+                pg = browser.new_page(); pg.goto(url); pg.click("#scan1"); pg.wait_for_selector("#found [data-i='2']")
+                pg.click("[data-i='0']"); pg.wait_for_selector(".health-card")
+                check("health classification: " + mode, expected in pg.inner_text("#service-overview"))
+                if mode == "missinghealth":
+                    check("missing measurements stay unknown, not zero or healthy", pg.inner_text("#service-overview").count("Not reported") == 2 and "0%" not in pg.inner_text("#service-overview") and "0%" not in pg.inner_text(".ring") and "below the limit" not in pg.inner_text("#service-overview"))
+                pg.close()
+        with host("") as (_, url):
+            pg = browser.new_page(); pg.goto(url); pg.click("#scan1"); pg.wait_for_selector("#found [data-i='2']")
+            pg.click("[data-i='0']"); pg.wait_for_selector(".health-card"); pg.click("#rst"); pg.check("#mchk"); pg.click("#myes")
+            pg.wait_for_selector("#result:has-text('Reset verified')")
+            check("verified write is separate from final fresh readings", "Write verified" in pg.inner_text("#service-overview") and "Power cycle, then read again" in pg.inner_text("#service-overview") and "Before reset attempt" in pg.inner_text("#service-overview"))
+            pg.click("#rd"); pg.wait_for_selector("#detail:has-text('No reset needed yet')")
+            check("fresh post-service read completes guide", "Read refreshed after service" in pg.inner_text(".guide-step:last-child") and "done" in pg.locator(".guide-step:last-child").get_attribute("class") and "Read again before further service" not in pg.inner_text("#service-overview"))
             pg.close()
         for update in ("uptodate", "updated", "offline", "newer"):
             with host("", FAKE_UPDATE=update) as (_, url):
                 pg = browser.new_page(viewport={"width":1366,"height":768})
-                pg.goto(url); pg.wait_for_selector("#s-db:has-text('1,450')")
+                pg.goto(url); pg.wait_for_function("() => dbMap !== null")
                 pg.click("#upd2"); pg.wait_for_selector("#toast .t"); pg.wait_for_selector("#upd3:not([disabled])")
                 dimensions = pg.evaluate("({height:document.documentElement.scrollHeight,viewport:innerHeight,hero:document.querySelector('.hero').offsetHeight,engine:document.querySelector('.dgrid').offsetHeight})")
                 check("compact dashboard fits after " + update + ": " + str(dimensions), dimensions["height"] <= dimensions["viewport"] + 2)

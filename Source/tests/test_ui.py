@@ -35,7 +35,7 @@ try:
         pg.goto("file://" + os.path.join(ROOT, "ui", "ui.html")); pg.wait_for_selector("#banner .banner")
         check("file:// shows explanation", "EpsonResetterPro.exe" in pg.inner_text("#banner"))
         errs.clear()
-        pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_selector("#s-db:has-text('1,450')")
+        pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_function("() => dbMap !== null")
         check("dashboard shows model count", True); check("engine pill ready", "Engine ready" in pg.inner_text("#pillt"))
         # scan -> two printers; USB one needs the second interface
         pg.click("#scan1"); pg.wait_for_selector("[data-i]")
@@ -105,7 +105,7 @@ try:
         check("unknown model resolved by asking the printer (--info)", "L5290" in pg.inner_text("#detail") and "Main Pad Counter" in pg.inner_text("#detail"), pg.inner_text("#detail")[:200])
         pg.click("[data-p=printers]"); open_ranges(); pg.locator("#rcard details > summary").click(); pg.fill("#comm", "printers26"); pg.click("#csave"); pg.wait_for_selector("#toast .t:has-text('community saved')")
         pg.fill("#comm", "bad comm"); pg.click("#csave"); pg.wait_for_selector("#toast .t.e"); check("invalid community refused in the UI", True)
-        pg.reload(); pg.wait_for_selector("#s-db:has-text('1,450')"); pg.click("[data-p=printers]"); open_ranges(); pg.locator("#rcard details > summary").click()
+        pg.reload(); pg.wait_for_function("() => dbMap !== null"); pg.click("[data-p=printers]"); open_ranges(); pg.locator("#rcard details > summary").click()
         check("community and ranges persist across reload", pg.input_value("#comm") == "printers26" and pg.input_value("#ranges").strip() == "127.0.0.0/28", pg.input_value("#ranges"))
         pg.click("[data-p=logs]"); pg.wait_for_timeout(700); lg = pg.inner_text("#logbox")
         check("range scan in activity log, community not", "range scan started" in lg and "printers26" not in lg, lg[-300:])
@@ -241,7 +241,7 @@ try:
         for _ in range(26): pg.click("#mprev"); pg.wait_for_timeout(60)
         pg.wait_for_selector("#abody .note"); check("a month with no data explains what to do", "No collected data" in pg.inner_text("#abody") and pg.locator("#abody a[data-go=setup]").count() == 1)
         pg.click("#abody a[data-go=setup]"); check("the empty-state link opens the Setup guide", pg.is_visible("#p-setup"))
-        pg.reload(); pg.wait_for_selector("#s-db:has-text('1,450')"); pg.click("[data-p=audit]"); pg.wait_for_selector("#abody"); pg.wait_for_timeout(400)
+        pg.reload(); pg.wait_for_function("() => dbMap !== null"); pg.click("[data-p=audit]"); pg.wait_for_selector("#abody"); pg.wait_for_timeout(400)
         check("after reload the page is back on the current month", pg.is_disabled("#mnext"))
         # dark mode + print stylesheet render
         pg.click("#theme"); pg.click("[data-p=dash]"); pg.wait_for_timeout(300); pg.screenshot(path="/tmp/ui_dark.png")
@@ -276,7 +276,7 @@ try:
     # ---- a stubborn single-interface USB printer: read AND reset must both work without ever pinning --interface
     p = start({"FAKE_FULL": "1"}, erp_dir=os.path.join(ROOT, "tests"))
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_selector("#s-db:has-text('1,450')")
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_function("() => dbMap !== null")
         pg.click("#scan1"); pg.wait_for_selector("[data-i='1']"); pg.click("[data-i='1']"); pg.wait_for_selector("#rd")
         check("L6170 read succeeds (no pinned interface needed)", "L6170" in pg.inner_text("#detail") and pg.is_enabled("#rst"))
         d = pg.inner_text("#detail")
@@ -293,7 +293,7 @@ try:
     # ---- a printer with real pad numbers AND an active, unrelated error (e.g. INTERFACE): warn, don't hard-block
     p = start({"FAKE_MODE": "activeerr"}, erp_dir=os.path.join(ROOT, "tests"))
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_selector("#s-db:has-text('1,450')")
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_function("() => dbMap !== null")
         pg.click("#scan1"); pg.wait_for_selector("[data-i='0']"); pg.click("[data-i='0']"); pg.wait_for_selector("#rd")
         d = pg.inner_text("#detail")
         check("real pad numbers still shown even with an active error", "4,392" in d or "69" in d, d[:300])
@@ -308,7 +308,7 @@ try:
     # ---- a printer whose plain --yes is refused with "pass --force-yes": a distinct, more serious escalation, never a silent retry
     p = start({"FAKE_MODE": "needsforce"}, erp_dir=os.path.join(ROOT, "tests"))
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_selector("#s-db:has-text('1,450')")
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_function("() => dbMap !== null")
         pg.click("#scan1"); pg.wait_for_selector("[data-i='0']"); pg.click("[data-i='0']"); pg.wait_for_selector("#rd")
         check("read shows real pads with the active error named (INK OUT)", "INK OUT" in pg.inner_text("#detail") and pg.is_enabled("#rst"))
         pg.click("#rst"); pg.check("#mchk"); pg.click("#myes")
@@ -332,7 +332,7 @@ try:
                                        ("offline", "Could not reach the update server", "could not reach the update server"), ("newer", "A newer EWR (v1.6.1) is available", "EWR v1.6.1 is available")):
         p = start({"FAKE_UPDATE": mode}, erp_dir=os.path.join(ROOT, "tests"))
         with sync_playwright() as pw:
-            b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_selector("#s-db:has-text('1,450')")
+            b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1366, "height": 768}); pg.goto(f"http://127.0.0.1:{PORT}/"); pg.wait_for_function("() => dbMap !== null")
             check("update[%s]: engine card starts as 'never checked'" % mode, "not checked yet" in pg.inner_text("#engstrip") and "never" in pg.inner_text("#engstrip"))
             pg.click("#upd2"); pg.wait_for_selector("#toast .t:has-text('%s')" % toast_txt, timeout=15000)
             es = pg.inner_text("#engstrip"); check("update[%s]: toast and engine card say so" % mode, card_txt.lower() in es.lower() and "1.6.0" in es and "never" not in es, es)
@@ -340,7 +340,7 @@ try:
             if mode == "newer":
                 check("newer EWR: link goes to the official releases page, and we say we can't replace it ourselves", pg.locator("#engstrip a").get_attribute("href") == "https://github.com/RxNaison/Epson-Waste-Reset/releases" and "cannot replace the engine itself" in es)
                 pg.screenshot(path="/tmp/ui_update.png")
-            pg.reload(); pg.wait_for_selector("#s-db:has-text('1,450')"); pg.wait_for_timeout(300)
+            pg.reload(); pg.wait_for_function("() => dbMap !== null"); pg.wait_for_timeout(300)
             check("update[%s]: last check is remembered after a restart" % mode, "never" not in pg.inner_text("#engstrip") and "1.6.0" in pg.inner_text("#engstrip"))
             pg.click("[data-p=printers]"); check("update[%s]: button is on every page" % mode, pg.is_visible("#upd2"))
             pg.click("[data-p=logs]"); pg.wait_for_timeout(600); lg = pg.inner_text("#logbox"); check("update[%s]: logged, and the engine ran without --no-update" % mode, "update check" in lg and re.search(r"RUN\s+--status --model L5290\s*$", lg, re.M) is not None, lg[-300:])

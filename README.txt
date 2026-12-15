@@ -1,4 +1,19 @@
-EPSON RESETTER PRO 1.5.0   (GitHub app updates and automatic verified releases)
+EPSON RESETTER PRO 1.6.0   (Printer health summary and guided service)
+
+GIVING THIS APP TO ANOTHER USER
+  Download EpsonResetterPro-1.6.0-win-x64.zip from GitHub Releases, extract the entire ZIP
+  into a writable folder, then run EpsonResetterPro.exe. Do not run it from inside the ZIP.
+  Keep the engine folder beside the EXE: engine/ewr.exe and engine/database.json are required.
+  The standalone EXE release asset is for updating an existing installation, not a fresh install.
+  Distribute the release ZIP, not your working folder, logs, service history or printer backups.
+
+PRINTER HEALTH AND GUIDED SERVICE
+  After a read, the health summary shows the highest reported waste counter, lowest reported ink,
+  reset readiness, connection used and reading time. Missing readings remain explicitly unknown.
+  The guided steps cover reading, maintenance review, reset verification and a fresh read after
+  restarting the printer. The backend owns the actual backup/write/verification transaction.
+  A verified or unconfirmed reset marks the displayed figures as old and requires another read.
+  Resetting a counter does not clean or replace the physical waste ink pad.
 ==========================================================================================
 Standalone Windows program. Front end for the official EWR engine (engine\ewr.exe, Apache-2.0).
 USB + network detection, ink and waste-pad readings, verified waste-pad reset,
