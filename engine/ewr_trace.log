@@ -1,0 +1,23 @@
+[+    33 ms] ==================================================
+[+    33 ms] EPSON USB INTERFACE SURVEY (Windows + libusb)
+[+    33 ms] EWR Version: 1.6.0
+[+    33 ms] ==================================================
+
+
+[+    33 ms] [i] Enumerating over Windows.
+[+    33 ms] [i] Scanning for Epson USB interfaces across multiple GUID classes...
+[+    33 ms]   [i] Enrolling class: {28D78FAD-5A12-11D1-AE5B-0000F803A8C2} (USBPRINT)
+[+    33 ms]   [i] Enrolling class: {6BDD1FC6-810F-11D0-BEC7-08002BE2092F} (IMAGE)
+[+    33 ms]   [i] Enrolling class: {A5CD7FEF-35B7-11D0-B420-00C04F79AAF1} (USB_DEVICE)
+[+    33 ms]   [i] Enrolling class: {DEE0C8D9-BA4E-46C5-9A2A-7D359E80B4EB} (WINUSB)
+[+    33 ms] [i] Total unique Epson (VID_04B8) candidates discovered: 0
+
+[+    33 ms] [i] Enumerating over libusb.
+[+    33 ms] [i] Interface survey: no Epson (VID_04B8) interfaces present.
+[+     0 ms] ==================================================
+[+     0 ms] NETWORK SEARCH (SNMP v1 device ID, UDP 161)
+[+     0 ms] Asked:         255.255.255.255, 172.16.123.255, 172.29.31.255
+[+     0 ms] Listening:     2000 ms, asking again at 666 ms
+[+     0 ms] ==================================================
+[+     0 ms] Result:        0 Epson printer(s)
+

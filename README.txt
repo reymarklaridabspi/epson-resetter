@@ -1,0 +1,90 @@
+EPSON RESETTER PRO 1.3.5   (fix: the Update check used a command that silently skips it)
+==========================================================================================
+Standalone Windows program. Front end for the official EWR engine (engine\ewr.exe, Apache-2.0).
+USB + network detection, ink and waste-pad readings, verified waste-pad reset,
+printable activity log, engine trace and service records.
+NEW in 1.2: Scan address ranges (printers on other subnets), Setup guide and Print Audit (who printed how many
+pages, checked against each printer's own counter). IT staff: read IT_README.txt.
+
+START
+  1. Extract this whole folder anywhere (Desktop, D:\Tools, a USB stick).
+  2. Double-click EpsonResetterPro.exe. It opens in its own window (needs Microsoft Edge or Chrome,
+     already on Windows 10/11). Closing the window closes the program.
+  3. Scan -> pick the printer -> Read counters.
+  Keep EpsonResetterPro.exe and the "engine" folder together. Do not open anything in Source\ to run the app.
+
+WHERE THINGS ARE SAVED   (folder "data" next to the exe; if that is read-only: %LocalAppData%\EpsonResetterPro)
+  activity.log   every action, every engine command and its raw output (Logs page: view, copy, save, print)
+  history.json   every reading and reset (Reports page: print or CSV)
+  settings.json  SNMP community, last scanned ranges, tracked printers, shared folder (plain text; the community is never written to the log)
+  audit_map.json which Windows print queue belongs to which printer counter (Print Audit page)
+  Collected print-audit files are in C:\\ProgramData\\EpsonResetterPro\\audit (see IT_README.txt).
+  engine\backups EWR's own counter backups, made before every reset
+
+USING A NEWER ENGINE
+  Replace engine\ewr.exe and engine\database.json with newer official ones. Nothing else changes.
+
+SAFETY
+  - A reset only zeroes the counters. Clean or replace the physical waste ink pad, otherwise ink can leak.
+  - Reset is offered when the pad limit is reached. "Reset anyway" needs an explicit tick.
+  - Network resets re-check the printer's serial number first. Every reset is read back and verified.
+  - The program only listens on 127.0.0.1 and refuses requests without its per-launch key.
+  Use only on printers you own or service.
+
+SCANNING OTHER SUBNETS   (Printers page > "Scan address ranges")
+  The normal scan only sees printers on this PC's own subnet. To find printers elsewhere (a router in between),
+  type the ranges, one per line:   10.10.1.0/24     172.40.1.0/24     10.10.2.5     10.10.3.10-10.10.3.50
+  - Up to 1,000 addresses per scan (a /24 is 254). Bigger ranges are refused; scan in parts.
+  - The program sends a standard SNMP read request (UDP port 161) to each address, asks silent addresses a second time,
+    then asks each answer for its model name. Only Epson devices become printer cards; other devices that answer are
+    just counted. Results are added to the cards already on screen. Nothing is written to any printer.
+  - SNMP community: printers normally use "public". If yours is different, open "SNMP settings" and save it.
+  - It only reaches what this PC can reach. Across a router (for example from a hotspot subnet) the router/firewall must
+    allow UDP 161 from this PC to the printer subnets and the replies back. If a printer answers "Check by IP"
+    but not the range scan, the printer's SNMP community is the first thing to look at.
+  - Not Epson-only knowledge: a device with no answer can mean SNMP is off, a firewall, or a different community.
+  - The scan is only a finder. Reading counters still uses the EWR engine and the same rules as before: a printer that
+    locks EEPROM reads over the network still has to be read over USB.
+
+UPDATING THE PRINTER DATABASE AND THE ENGINE   (Update button, top right of every page; also on the Dashboard)
+  The engine (EWR) keeps its own printer database. The program normally runs it offline. "Update" lets it check once:
+  - If a newer printer database exists, EWR downloads it into engine\database.json and the model count refreshes.
+  - If a newer EWR version exists, the Dashboard says so and links to the official releases page. The program cannot
+    replace ewr.exe itself: download the new ewr.exe yourself and put it in the engine folder.
+  - With no internet it says so and keeps using the database on disk. Nothing is written to any printer.
+  After an update, database.json no longer matches SHA256SUMS.txt. That is expected.
+
+PRINT AUDIT   (Setup guide and Print Audit pages; details for IT in IT_README.txt)
+  User names and page counts are recorded. TELL STAFF FIRST (the Setup guide has the wording and locks the install
+  button until you confirm). Document names are never read or stored.
+  - Setup guide: in-app PASS/FAIL checks for this PC (print log on, collector tasks, last collection, shared folder) and
+    for each printer (reachable, answers SNMP, reports a page counter).
+  - Collector: an administrator installs it from the Setup guide. It enables the Windows print log (50 MB) and creates
+    a daily SYSTEM task (23:55, plus one at start-up). Each run writes one small CSV per day and reads the tracked
+    printers' lifetime page counters over SNMP.
+  - Print Audit page: month view with totals per printer and per user, daily rows, an "unattributed pages" check,
+    PCs reporting, CSV export, print. Several PCs: give them all the same shared folder and the pages merge.
+  - THE PRINTER'S OWN COUNTER IS THE TRUSTED TOTAL. Logged pages are compared with it, never added to it.
+    Unattributed = counter minus logged for the same period.
+
+TROUBLESHOOTING
+  "refused every EEPROM read over the network"
+                           Not a bug. Many recent Epson models lock their counters over the network
+                           (firmware) but allow them over USB. Nothing is written. Connect the printer
+                           by USB cable, Scan again and use the card marked USB.
+  "Engine not found"       engine\ewr.exe and engine\database.json must sit next to the exe.
+  Windows SmartScreen      The exe is not code-signed. Choose More info > Run anyway (or sign it, see below).
+  Antivirus blocks ewr.exe Add this folder to the exclusions.
+  No network printer       Same network as the printer, SNMP enabled in its web settings, VPN/firewall off.
+                           Try Network tools > Check by IP.
+  Anything else            Logs page > tick "Engine output" > Save, and send that file.
+
+DEPLOYING TO MANY PCS
+  Copy the folder; nothing is installed and no admin rights are needed. For a fleet, code-sign
+  EpsonResetterPro.exe with your certificate so SmartScreen/AV trust it. Verify files with SHA256SUMS.txt.
+
+BUILD FROM SOURCE   (Linux/WSL with gcc, binutils, Python 3 + Pillow)
+  python3 Source/tools/gen_ui.py && python3 Source/tools/build_win.py   -> Source/out/EpsonResetterPro.exe
+  Tests: sh Source/tools/test_build.sh && /tmp/snmp_test && python3 Source/tests/test_host.py && python3 Source/tests/test_ui.py
+    (test_ui.py also needs: pip install playwright && playwright install chromium)
+    The tests use a fake engine and fake SNMP agents. They have NOT been run against real printers or a Windows build.

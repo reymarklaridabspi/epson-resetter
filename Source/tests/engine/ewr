@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# Fake EWR engine (imitates the --json contract) used to test the host and UI without a printer.
+import sys, json, os, time
+a = sys.argv[1:]; here = os.path.dirname(os.path.abspath(__file__)); st = os.path.join(here, ".used")
+mode = os.environ.get("FAKE_MODE", "")
+verb = "list" if "--list" in a else "reset" if "--yes" in a else "force-reset" if "--force-yes" in a else "dry-run" if "--dry-run" in a else "status" if "--status" in a else "info"
+if mode == "sleep": time.sleep(60)
+if mode == "weird": sys.stdout.buffer.write(b'quote " back \\ tab \t ctl \x01 bad utf8 \xff\xfe end\n'); sys.exit(3)
+if verb == "info": print('MDL:L5290 Series;CLS:PRINTER;'); sys.exit(0)
+if verb == "status" and "--no-update" not in a and "--json" not in a:        # a run that is allowed to check for updates, as the real engine prints it (--list is a fast path that skips this)
+    upd = os.environ.get("FAKE_UPDATE", "uptodate")
+    print("========================================\n       EWR - Epson Waste Reset\n       Version 1.6.0\n========================================\n")
+    print("[i] Checking for database update... " + ("up to date." if upd in ("uptodate", "newer") else ""))
+    if upd == "updated": print("[+] Printer database updated.")
+    if upd == "offline": print("[i] Could not download the latest printer database - using the one on disk.")
+    if upd == "newer": print("\n  ***********************************\n  A NEW VERSION OF EWR IS AVAILABLE: v1.6.1 (you have 1.6.0)\n  Download it here:\n  https://github.com/RxNaison/Epson-Waste-Reset/releases\n  ***********************************")
+    sys.exit(2 if upd == "crash" else 0)
+used = 6500 if os.environ.get("FAKE_FULL") else 8
+if os.path.exists(st): used = 0
+def out(ok, data=None, code=0, **k):
+    print(json.dumps({"v": 1, "type": "hello", "command": verb, "ewr": "1.6.0"}))
+    print(json.dumps({"v": 1, "type": "result", "command": verb, "exit": code, "ok": ok, **({"data": data} if data is not None else {}), **k}))
+    sys.exit(code)
+LOCK_MSG = "Nothing was written: the printer refused every EEPROM read over the network. Many recent Epson models lock the EEPROM over the network but not over USB: connect it by USB and run EWR again."
+if mode == "lockerr" and "--ip" in a and verb in ("dry-run", "status", "reset"): out(False, code=1, error_code="eeprom_locked", error=LOCK_MSG)
+if verb == "list":
+    out(True, {"interfaces": [{"index": 1, "path": "usb1", "model_match": "L3150"}, {"index": 2, "path": "usb2", "model_match": "L3150"},
+                               {"index": 3, "path": "usb3", "model_match": "L6170"}],
+               "network_printers": [{"address": "192.168.3.142", "model_match": "L5290", "reported_model": "L5290 Series"}]})
+if mode == "locked" and "--ip" in a: pads_locked = True
+pads = [{"name": "Main Pad Counter", "used": used, "max": 6346, "percent": round(used / 6346 * 100, 1)}, {"name": "Platen Pad Counter", "used": 0, "max": 3416, "percent": 0}]
+# Mirrors a real capture: the printer answers fine and reports real pad numbers, but ALSO has an active, unrelated
+# error (0x01, INTERFACE) set. The real engine warns about this but still lets a person override it and reset anyway.
+active_err_pads = [{"name": "Main Pad Counter", "used": 4392, "max": 6346, "percent": 69.2}, {"name": "Platen Pad Counter", "used": 0, "max": 3416, "percent": 0},
+                    {"name": "Waste Counter 3", "used": 100, "max": 1300, "percent": 7.7}]
+model = a[a.index("--model") + 1] if "--model" in a else "L5290"
+# L6170 mirrors a real engine capture: 5 counter bytes, none of them at the usual waste-pad addresses.
+l6170_writes = [{"address": 28, "value": 0}, {"address": 47, "value": 0}, {"address": 50, "value": 0}, {"address": 51, "value": 0}, {"address": 55, "value": 94}]
+if verb in ("dry-run", "status"):
+    has_if = "--interface" in a
+    if model == "L6170":
+        # Simulates a real bug this test guards against: some stubborn USB printers only answer when the engine runs its
+        # own full protocol fallback, which --interface explicitly disables (see --help). Must be called WITHOUT --interface.
+        if has_if: out(False, code=1, error_code="device_not_found", error="no answer (negotiation skipped: --interface was pinned)")
+    elif model == "L3150":
+        # Simulates a genuinely ambiguous composite device: auto-detect alone cannot tell interface 1 and 2 apart and
+        # must be told explicitly which one (interface 2) is the real printer. Only this model behaves this way.
+        if not has_if or a[a.index("--interface") + 1] == "1": out(False, code=1, error_code="device_not_found", error="no device on interface 1")
+    # L6170 mirrors a real engine capture: no live pad percentages this run, but still a valid byte-level reset plan,
+    # and reset_covers says only the Platen Pad Counter is software-resettable (the main waste box uses a hardware chip).
+    err_name = "INTERFACE" if mode == "activeerr" else "INK OUT" if mode == "needsforce" else None
+    out(True, {"model": model, "target": "waste", "printer": {"state": ("ERROR: " + err_name) if err_name else "IDLE",
+                                                               "serial": "X8H5035764" if err_name else ("X8H5041101" if model != "L6170" else "X4EY041706"),
+                                                               "error_code": (1 if mode == "activeerr" else 2) if err_name else 0, "error": err_name},
+               "inks": [{"name": "Black", "percent": 72}, {"name": "Yellow", "percent": 89}, {"name": "Magenta", "percent": 94}, {"name": "Cyan", "percent": 96}],
+               "pads": active_err_pads if err_name else ([] if (model == "L6170" or (mode == "locked" and "--ip" in a)) else pads),
+               "planned_writes": l6170_writes if model == "L6170" else [{"address": 47, "value": 0}, {"address": 48, "value": 0}],
+               **({"reset_covers": [{"kind": "platen", "name": "Platen Pad Counter", "readable": False}]} if model == "L6170" else {})})
+if verb == "reset":
+    if model == "L6170" and "--interface" in a: out(False, code=1, error_code="device_not_found", error="no answer (negotiation skipped: --interface was pinned)")
+    if mode == "needsforce":
+        # Mirrors a real capture: a plain --yes is refused, naming --force-yes as the only way past it. Only --force-yes
+        # (verb "force-reset" below) may actually write in this mode; a plain --yes must always be refused here.
+        out(False, code=1, error_code="condition_blocked", error="The printer reports a condition EWR will not write past: INK OUT. Pass --force-yes to overrule it.")
+    open(st, "w").write("1")
+    if model == "L6170":
+        before = [{"address": 28, "value": 0}, {"address": 47, "value": 0}, {"address": 50, "value": 0}, {"address": 51, "value": 0}, {"address": 55, "value": 203}]
+        out(True, {"model": model, "target": "waste", "phase": "done", "verification": {"ran": True, "mismatches": 0, "unread": 0},
+                   "writes": {"total": 5, "verified": 5}, "before": before, "after": l6170_writes})
+    out(True, {"model": model, "target": "waste", "phase": "done", "verification": {"ran": True, "mismatches": 0, "unread": 0},
+               "writes": {"total": 2, "verified": 2}, "before": [{"address": 47, "value": 0}, {"address": 48, "value": 203}], "after": [{"address": 47, "value": 0}, {"address": 48, "value": 0}]})
+if verb == "force-reset":
+    if mode != "needsforce": out(False, code=1, error_code="refused", error="--force-yes used where a plain reset would have worked (should not happen)")
+    open(st, "w").write("1")
+    out(True, {"model": model, "target": "waste", "phase": "done", "verification": {"ran": True, "mismatches": 0, "unread": 0},
+               "writes": {"total": 2, "verified": 2}, "before": [{"address": 47, "value": 0}, {"address": 48, "value": 203}], "after": [{"address": 47, "value": 0}, {"address": 48, "value": 0}]})
