@@ -110,6 +110,33 @@ with sync_playwright() as pw:
             pg.click("#rd"); pg.wait_for_selector("#detail:has-text('No reset needed yet')")
             check("fresh post-service read completes guide", "Read refreshed after service" in pg.inner_text(".guide-step:last-child") and "done" in pg.locator(".guide-step:last-child").get_attribute("class") and "Read again before further service" not in pg.inner_text("#service-overview"))
             pg.close()
+        with host("") as (_, url):
+            pg = browser.new_page(viewport={"width":1366,"height":768}); requests=[]; errors=[]
+            pg.on("pageerror", lambda error: errors.append(str(error)))
+            def engine_route(route):
+                action=route.request.url.rsplit("/",1)[-1]
+                if action == "status": result={"ok":True,"supported":True,"update":None}
+                else:
+                    requests.append(action)
+                    result={"ok":True,"currentVersion":"1.6.2" if action == "install" else "1.6.0","latestVersion":"1.6.2","available":action != "install","state":{"check":"available","stage":"ready","install":"installed"}[action],"message":{"check":"A new printer engine is available.","stage":"Engine download verified. Ready to install.","install":"Printer engine updated. Read the printer again before service."}[action]}
+                route.fulfill(content_type="application/json",body=json.dumps(result))
+            pg.route("**/api/engineupdate/**",engine_route)
+            pg.goto(url);pg.wait_for_selector("#engine-check:not([disabled])");pg.wait_for_function("() => dbMap !== null")
+            check("engine update controls are separate from database refresh", "Refresh database" in pg.inner_text("#upd3") and pg.locator("#engine-install").count() == 0)
+            pg.click("#engine-check");pg.wait_for_selector("#engine-download")
+            check("engine check offers a download without installing", requests == ["check"] and "Update available" in pg.inner_text("#engstrip") and pg.locator("#engine-install").count() == 0)
+            pg.evaluate("document.documentElement.dataset.theme='dark'");pg.wait_for_timeout(300);pg.screenshot(path=str(ART / "engine-update-dark.png"),full_page=True)
+            pg.click("#theme");pg.wait_for_timeout(300);pg.screenshot(path=str(ART / "engine-update-light.png"),full_page=True)
+            pg.set_viewport_size({"width":390,"height":844})
+            check("engine update controls fit a narrow window", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            pg.screenshot(path=str(ART / "engine-update-mobile.png"),full_page=True)
+            pg.set_viewport_size({"width":1366,"height":768})
+            pg.click("#engine-download");pg.wait_for_selector("#engine-install")
+            check("verified download waits for explicit installation", requests == ["check","stage"] and "Ready to install" in pg.inner_text("#engstrip"))
+            pg.click("#engine-install");pg.wait_for_selector("#engine-update-result:has-text('Printer engine updated')")
+            check("engine installation refreshes version and requests a printer read", requests == ["check","stage","install"] and "EWR 1.6.2" in pg.inner_text("#engstrip") and "read the printer again" in pg.inner_text("#detail").lower() and pg.locator("#engine-install").count() == 0)
+            check("engine update UI has no browser errors", not errors)
+            pg.close()
         for update in ("uptodate", "updated", "offline", "newer"):
             with host("", FAKE_UPDATE=update) as (_, url):
                 pg = browser.new_page(viewport={"width":1366,"height":768})

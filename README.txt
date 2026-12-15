@@ -1,7 +1,7 @@
-EPSON RESETTER PRO 1.6.0   (Printer health summary and guided service)
+EPSON RESETTER PRO 1.7.0   (Verified engine updates and guided service)
 
 GIVING THIS APP TO ANOTHER USER
-  Download EpsonResetterPro-1.6.0-win-x64.zip from GitHub Releases, extract the entire ZIP
+  Download EpsonResetterPro-1.7.0-win-x64.zip from GitHub Releases, extract the entire ZIP
   into a writable folder, then run EpsonResetterPro.exe. Do not run it from inside the ZIP.
   Keep the engine folder beside the EXE: engine/ewr.exe and engine/database.json are required.
   The standalone EXE release asset is for updating an existing installation, not a fresh install.
@@ -14,6 +14,16 @@ PRINTER HEALTH AND GUIDED SERVICE
   restarting the printer. The backend owns the actual backup/write/verification transaction.
   A verified or unconfirmed reset marks the displayed figures as old and requires another read.
   Resetting a counter does not clean or replace the physical waste ink pad.
+
+UPDATING THE PRINTER ENGINE
+  This portable release includes EWR v1.6.2.
+  Engine updates are separate from app and printer database updates. In Engine and database,
+  choose Check engine release, Download engine, then Install engine. An internet connection is needed.
+  The app downloads the upstream RxNaison/Epson-Waste-Reset Windows ZIP and verifies its SHA-256
+  against GitHub's asset digest. Only EWR/ewr.exe is extracted; the ZIP's database is ignored.
+  Installation waits for current printer operations, retains engine/ewr.exe.previous, and checks
+  the installed engine's help/version output. A failed startup check restores the previous engine.
+  No reset or printer write is performed by the engine updater. Read the printer again afterward.
 ==========================================================================================
 Standalone Windows program. Front end for the official EWR engine (engine\ewr.exe, Apache-2.0).
 USB + network detection, ink and waste-pad readings, verified waste-pad reset,

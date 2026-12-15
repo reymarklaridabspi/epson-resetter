@@ -148,6 +148,7 @@ main{max-width:1680px;padding:22px 28px 32px;min-width:0}.top{min-height:48px;ma
 .btn.ghost{background:var(--field);border-color:var(--line2)}.btn.sm{min-height:29px}.btn.danger{background:#df4660;box-shadow:none}.btn.outd{background:transparent}.pill{font-size:11px;box-shadow:none}.ok .dot{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 12%,transparent)}
 .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:center;gap:20px;padding:26px 28px;background:linear-gradient(115deg,#133344,#152640 75%);border-color:#29465d;color:#f0f7ff}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 85% 20%,#51ddc522,transparent 60%);pointer-events:none}
+.hero>div{position:relative;z-index:1}
 .hero .eyebrow{color:#78d9ce;letter-spacing:.18em}.hero h2{font-size:32px;line-height:1.14;font-weight:750;letter-spacing:-.045em;margin:8px 0 10px}.hero p{color:#adbed5;font-size:12px;max-width:440px;margin:0 0 18px;line-height:1.7}
 .hero .btn{background:#51ddc5;color:#082d2a}.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hero-steps{font-size:10px;color:#b5c6da;letter-spacing:.02em}.hero-steps b{color:#79d9d0;font-weight:650}
 .printer-art{position:relative;width:250px;height:175px;display:grid;place-items:center}.printer-art::before{content:"";position:absolute;width:174px;height:174px;border:1px solid #6ccbd525;border-radius:50%;box-shadow:0 0 0 22px #6ccbd508,0 0 0 44px #6ccbd505}.printer-art svg{position:relative;width:230px;height:175px;filter:drop-shadow(0 12px 15px #0005)}
@@ -172,6 +173,10 @@ main{max-width:1680px;padding:22px 28px 32px;min-width:0}.top{min-height:48px;ma
 .health-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 0}.health-metrics>div{min-width:0;padding:0 12px;border-left:1px solid var(--line)}.health-metrics>div:first-child{padding-left:0;border:0}.health-metrics span,.health-metrics small{display:block;color:var(--mut);font-size:10px}.health-metrics b{display:block;font-size:16px;line-height:1.35;margin:5px 0;overflow-wrap:anywhere;letter-spacing:-.025em}.health-metrics small{font-size:10px}
 .service-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-top:14px;gap:12px}.guide-step{display:flex;gap:8px;align-items:flex-start;color:var(--mut);min-width:0}.guide-number{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--line2);border-radius:8px;font-size:10px}.guide-number svg{width:15px;height:15px}.guide-step b{display:block;font-size:10px;line-height:1.4}.guide-step small{display:block;font-size:9px;line-height:1.45;margin-top:3px}.guide-step.done .guide-number{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}.guide-step.current{color:var(--txt)}.guide-step.current .guide-number{color:var(--onbrand);background:var(--brand);border-color:var(--brand)}
 .reset-review{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:12px;margin-top:14px}.reset-review ol{padding-left:18px;margin:8px 0 0;color:var(--mut)}.reset-review li+li{margin-top:7px}
+.engine-product,.engine-database{display:flex;align-items:center;gap:11px}.engine-product-icon{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--c);display:grid;place-items:center;flex:none}.engine-product-icon svg{width:20px;height:20px}.engine-product-icon.database{background:color-mix(in srgb,var(--m) 9%,transparent);color:var(--m)}.engine-product-info{min-width:0}.engine-product-info b{display:block;font-size:13px}.engine-product-info>span{display:block;font-size:11px;color:var(--mut);margin-top:2px}.engine-state{margin-left:auto;padding:5px 9px;background:var(--field);border:1px solid var(--line);border-radius:7px;color:var(--mut);font-size:10px;font-weight:650;white-space:nowrap;display:flex;align-items:center;gap:6px}.engine-state.attention{color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}.engine-state.complete{color:var(--ok)}
+.engine-release{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;margin:12px 0 10px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--mut)}.engine-release.available{background:linear-gradient(110deg,color-mix(in srgb,var(--warn) 8%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.engine-release>div{color:var(--brand);flex:none;margin-top:1px}.engine-release.available>div{color:var(--warn)}.engine-release svg{width:16px;height:16px;display:block}.engine-release p{font-size:11px;line-height:1.6;margin:0;flex:1;min-width:0}.engine-target{font-size:11px;color:var(--warn);white-space:nowrap}.engine-actions{display:flex;gap:8px;flex-wrap:wrap}.engine-actions .btn{font-size:11px;padding:8px 12px}.engine-database{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}.engine-database>.btn{margin-left:auto;font-size:10px;padding:6px 9px}.engine-db-status{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:10px;color:var(--mut)}.engine-db-status svg{width:13px;height:13px;color:var(--ok);flex:none}.engine-db-status.offline svg{color:var(--warn)}.engine-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);color:var(--dim);font-size:9px}.engine-footer a{white-space:nowrap;text-decoration:none;color:var(--mut)}.engine-footer a:hover{color:var(--brand)}
+@media(min-width:1001px) and (max-height:850px){.engine-product-icon{width:30px;height:30px;border-radius:9px}.engine-product-info b{font-size:12px}.engine-release{padding:8px 10px;margin:10px 0 8px}.engine-release p{font-size:10px;line-height:1.5}.engine-database{padding-top:10px;margin-top:10px}.engine-actions .btn{min-height:30px;padding:6px 10px;font-size:10px}.engine-footer{padding-top:8px;margin-top:8px}}
+@media(max-width:480px){.engine-state{font-size:9px;padding:5px 7px}.engine-product-info b{font-size:12px}.engine-product-info>span{font-size:10px}.engine-database{gap:8px;flex-wrap:wrap}.engine-database>.btn{padding:6px 8px}.engine-footer{flex-wrap:wrap}.engine-target{display:none}}
 @media(max-width:1200px){.health-metrics,.service-guide{grid-template-columns:repeat(2,minmax(0,1fr))}.health-metrics>div:nth-child(3){padding-left:0;border-left:0}.health-heading{flex-wrap:wrap}.health-time{margin-left:50px;flex-basis:100%;margin-top:-6px}}
 @media(max-width:480px){.health-heading h3{font-size:16px}.health-heading>div:nth-child(2){flex:1;min-width:0}.health-metrics{gap:16px 8px}.health-metrics b{font-size:14px}.service-guide{gap:16px 10px}.health-time{font-size:9px}.health-card{padding:14px}}
 @media print{.rail,.top .pill,.noprint,#toast,#modal,.steps,.service-guide{display:none!important}.print-only{display:block;margin-bottom:14px}
@@ -226,7 +231,7 @@ body{background:#fff!important;color:#000}:root,[data-theme]{--card:#fff;--cardS
     <div class="card update-intro"><div class="eyebrow">GITHUB RELEASES</div><h2>Keep your service desk up to date.</h2><p class="sub">Download verified app releases from GitHub. No GitHub sign-in is required. Your printer engine, settings and service records stay in place.</p><div class="update-meta"><span>Installed: <b id="app-version">Checking…</b></span><span>Source: reymarklaridabspi/epson-resetter</span></div><div class="update-steps"><span><b>01</b> Check release</span><span><b>02</b> Download &amp; verify SHA-256</span><span><b>03</b> Install &amp; restart</span></div><div id="app-update-result" aria-live="polite"></div><div class="update-actions noprint"><button class="btn" id="app-check">Check app updates</button><button class="btn ghost" id="app-download" hidden>Download update</button><button class="btn" id="app-install" hidden>Install and restart</button><a class="btn ghost" href="https://github.com/reymarklaridabspi/epson-resetter/releases" target="_blank" rel="noopener">View releases</a></div></div>
     <div class="card"><h2>Update preferences</h2><label class="row" style="margin-top:14px"><input type="checkbox" id="app-auto" checked><span>Check for app updates when this program starts.</span></label><p class="sub">Checks run in the background. Installing an update always waits for your action.</p></div>
     <div class="card"><h2>Optional GitHub access</h2><p class="sub">Public releases work without a token. If you reach GitHub's request limit, this PC can use its saved GitHub sign-in or an optional token with <b>Contents: read</b>. Windows Credential Manager protects saved access for your Windows account.</p><p class="sub" id="app-auth-state"></p><div class="row noprint"><input type="password" id="app-token" aria-label="GitHub release access token" placeholder="GitHub access token" autocomplete="off" spellcheck="false"><button class="btn ghost" id="app-save-token">Save access</button><button class="btn ghost" id="app-remove-token">Remove saved token</button></div></div>
-    <div class="card"><h2>Printer engine updates</h2><p class="sub">The existing Update button checks EWR and its printer database separately. App releases replace only EpsonResetterPro.exe.</p><button class="btn ghost" data-go="dash">View engine and database</button></div>
+    <div class="card"><h2>Printer engine updates</h2><p class="sub">The dashboard checks the printer database and offers verified engine downloads and installation. Engine updates replace only engine/ewr.exe; app releases replace only EpsonResetterPro.exe.</p><button class="btn ghost" data-go="dash">View engine and database</button></div>
   </section>
   <section class="page" id="p-network">
     <div class="card"><h2>Check a printer by address</h2><p class="sub">Use this when the scan misses a printer. Find the IP on the printer's network status sheet.</p>
@@ -436,24 +441,25 @@ $$(".nav[data-p]").forEach(n=>{n.innerHTML=ico(n.dataset.p==="updates"?"update":
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 ["#scan1","#scan2"].forEach(s=>{$(s).innerHTML=ico("scan")+"Scan USB and network";$(s).onclick=scan});
 $("#i1").innerHTML=ico("db");$("#i2").innerHTML=ico("usb");$("#i3").innerHTML=ico("network");$("#i4").innerHTML=ico("check");
-$("#theme").innerHTML=ico("theme")+"Switch theme";$("#upd2").innerHTML=ico("update")+"Update";
+$("#theme").innerHTML=ico("theme")+"Switch theme";$("#upd2").innerHTML=ico("update")+"Database update";
 $("#theme").onclick=()=>{const d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}};
 
-/* ---------- update: printer database and engine version ----------
-   EWR updates its own printer database whenever it runs without --no-update, and only announces a newer EWR. A read-only
-   "--list" run without --no-update is therefore all the update check needs. This program never replaces ewr.exe itself. */
+/* ---------- printer database checks and verified engine installation ---------- */
 const RELEASES="https://github.com/RxNaison/Epson-Waste-Reset/releases";
 let upd=(()=>{try{return JSON.parse(localStorage.getItem("upd")||"{}")}catch(e){return{}}})(),updBusy=false;
+let engineUpdate=null,engineSupported=false,engineUpdateBusy=false,engineUpdateActionName="";
 const UPD_TXT={uptodate:"printer database is up to date",updated:"printer database was updated",offline:"could not reach the update server, using the copy on disk",unknown:"the engine gave no update status"};
 function drawEngine(){
-  const u=upd,db=UPD_TXT[u.db];
-  $("#engstrip").innerHTML=`<div class="kv"><span>EWR engine</span><b>${esc(u.ver||"not checked yet")}</b></div>
-   <div class="kv"><span>Printer database</span><b class="num">${dbCount?dbCount.toLocaleString()+" models":"–"}</b></div>
-   <div class="kv"><span>Last check</span><b>${u.at?esc(u.at):"never"}</b></div>
-   ${db?`<div class="sub" style="padding:5px 0 0">${u.db==="offline"?"⚠ ":"✓ "}${esc(db[0].toUpperCase()+db.slice(1))}.</div>`:""}
-   ${u.newer?note("warnb","info",`<b>EWR ${esc(u.newer)} is available</b> (you have ${esc(u.ver||"an older version")}). This program cannot replace the engine itself: download it from <a href="${esc(u.url||RELEASES)}" target="_blank" rel="noopener">GitHub releases</a> and replace <span class="mono">engine\\ewr.exe</span>.`):""}
-   <div class="row noprint" style="margin-top:10px"><button class="btn ghost" id="upd3"${updBusy?" disabled":""}>${updBusy?'<span class="spin"></span>Checking…':ico("update")+"Check for updates"}</button></div>`;
-  $("#upd3").onclick=updateEngine;
+  const u=upd,db=UPD_TXT[u.db],e=engineUpdate,available=e?!!e.available:!!u.newer,ready=e&&e.state==="ready";
+  const status=engineUpdateBusy?({check:"Checking release",stage:"Downloading & verifying",install:"Installing engine"}[engineUpdateActionName]||"Working"):ready?"Ready to install":available?"Update available":e&&e.state==="installed"?"Updated":e&&e.state==="current"?"Up to date":e&&e.ok===false?"Needs attention":"Not checked";
+  const message=engineUpdateBusy?"Keep this window open until this step finishes.":e?(e.message||e.error||""):u.newer?`EWR ${u.newer} is available. Check its release to download and install it here.`:"Check for a newer engine without changing your printer.";
+  $("#engstrip").innerHTML=`<div class="engine-product"><div class="engine-product-icon">${ico("printers")}</div><div class="engine-product-info"><b>Printer engine</b><span>EWR ${esc(e&&e.currentVersion||u.ver||"not checked yet")}</span></div><span class="engine-state ${available||e&&e.ok===false?"attention":e&&e.ok?"complete":""}">${engineUpdateBusy?'<span class="spin"></span>':""}${status}</span></div>
+   <div class="engine-release ${available?"available":""}" id="engine-update-result" aria-live="polite"><div>${ico(ready?"check":"update")}</div><p>${esc(message)}</p>${available&&e&&e.latestVersion?`<b class="engine-target">v${esc(e.latestVersion)}</b>`:""}</div>
+   <div class="engine-actions noprint"><button class="btn ghost" id="engine-check"${!engineSupported||engineUpdateBusy?" disabled":""}>${ico("update")}Check engine release</button>${e&&e.available&&!ready?`<button class="btn" id="engine-download"${engineUpdateBusy?" disabled":""}>Download engine</button>`:""}${ready?`<button class="btn" id="engine-install"${engineUpdateBusy?" disabled":""}>Install engine</button>`:""}</div>
+   <div class="engine-database"><div class="engine-product-icon database">${ico("db")}</div><div class="engine-product-info"><b>Printer database</b><span>${dbCount?dbCount.toLocaleString()+" models":"Loading profiles..."}</span></div><button class="btn ghost sm noprint" id="upd3"${updBusy||engineUpdateBusy?" disabled":""}>${updBusy?'<span class="spin"></span>Checking...':ico("update")+"Refresh database"}</button></div>
+   ${db?`<div class="engine-db-status ${u.db==="offline"?"offline":""}">${ico(u.db==="offline"?"warn":"check")}<span>${esc(db[0].toUpperCase()+db.slice(1))}.</span></div>`:""}
+   <div class="engine-footer"><span>Database check: ${u.at?esc(u.at):"never"}</span><a href="${RELEASES}" target="_blank" rel="noopener">Release notes &#8599;</a></div>`;
+  $("#upd3").onclick=updateEngine;$("#engine-check").onclick=()=>engineUpdateAction("check");if($("#engine-download"))$("#engine-download").onclick=()=>engineUpdateAction("stage");if($("#engine-install"))$("#engine-install").onclick=()=>engineUpdateAction("install");
 }
 async function updateEngine(){
   if(updBusy||busy){if(busy)toast("Wait until the current scan or read finishes.",1);return}
@@ -469,6 +475,19 @@ async function updateEngine(){
     toast(db==="updated"?"Printer database updated"+(nv?" · a newer EWR is available":""):nv?"A newer EWR ("+upd.newer+") is available":db==="offline"?"Could not reach the update server. Using the saved database.":db==="uptodate"?"Everything is up to date":"Check finished. The engine gave no update status.",db==="offline"||db==="unknown")
   }catch(e){toast(e.message,1)}
   updBusy=false;$("#upd2").disabled=false;drawEngine();
+}
+async function loadEngineUpdateStatus(){
+  try{const r=await http("/api/engineupdate/status");engineSupported=!!r.supported;engineUpdate=r.update;drawEngine()}catch(e){}
+}
+async function engineUpdateAction(action){
+  if(engineUpdateBusy||appUpdateBusy||updBusy||busy){toast("Wait until the current printer or update operation finishes.",1);return}
+  engineUpdateBusy=true;engineUpdateActionName=action;setBusy(true);$("#upd2").disabled=true;drawEngine();
+  if(action==="install"){view=null;cur=null;forceAttempt="";renderFound();$("#detail").innerHTML=note("warnb","info","Engine update requested. Scan and read the printer again before further service.")}
+  try{const r=await http("/api/engineupdate/"+action,"");engineUpdate=r;if(r.ok&&r.currentVersion){upd.ver=r.currentVersion;upd.newer=r.available?"v"+r.latestVersion:"";try{localStorage.setItem("upd",JSON.stringify(upd))}catch(e){}}
+    if(r.ok&&r.state==="installed"){upd.ver=r.currentVersion;upd.newer="";try{localStorage.setItem("upd",JSON.stringify(upd))}catch(e){};toast("Printer engine updated. Read the printer again.")}
+    else toast(r.message||r.error||"Engine update check finished",r.ok===false);
+  }catch(e){engineUpdate={ok:false,state:"error",message:action==="install"?"The installation result was not received. Check the engine release again before service.":e.message};toast(engineUpdate.message,1)}
+  finally{engineUpdateBusy=false;setBusy(false);$("#upd2").disabled=false;drawEngine()}
 }
 $("#upd2").onclick=updateEngine;
 let appUpdate=null,appSupported=false,appUpdateBusy=false;
@@ -962,7 +981,7 @@ setInterval(beat,4000);document.addEventListener("visibilitychange",beat);
 (async()=>{
   if(T==="__TOKEN__"){$("#banner").innerHTML='<div class="banner"><div><b>This page was opened as a file.</b> Start <b>EpsonResetterPro.exe</b> instead. It opens this window with the printer service running.</div></div>';return}
   try{await refreshHist()}catch(e){hist=[];toast("Service history could not be loaded: "+e.message,1)}
-  loadSettings();go("dash");loadAppUpdateStatus(true);
+  loadSettings();go("dash");loadAppUpdateStatus(true);loadEngineUpdateStatus();
 })();
 </script>
 </body></html>

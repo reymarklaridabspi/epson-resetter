@@ -338,7 +338,7 @@ try:
             es = pg.inner_text("#engstrip"); check("update[%s]: toast and engine card say so" % mode, card_txt.lower() in es.lower() and "1.6.0" in es and "never" not in es, es)
             check("update[%s]: buttons usable again, one-screen dashboard" % mode, pg.is_enabled("#upd2") and pg.is_enabled("#upd3") and pg.evaluate("document.documentElement.scrollHeight <= window.innerHeight + 2"))
             if mode == "newer":
-                check("newer EWR: link goes to the official releases page, and we say we can't replace it ourselves", pg.locator("#engstrip a").get_attribute("href") == "https://github.com/RxNaison/Epson-Waste-Reset/releases" and "cannot replace the engine itself" in es)
+                check("newer EWR: official release notes and in-app engine check are available", pg.locator("#engstrip a").get_attribute("href") == "https://github.com/RxNaison/Epson-Waste-Reset/releases" and pg.locator("#engine-check").count() == 1 and "cannot replace the engine itself" not in es)
                 pg.screenshot(path="/tmp/ui_update.png")
             pg.reload(); pg.wait_for_function("() => dbMap !== null"); pg.wait_for_timeout(300)
             check("update[%s]: last check is remembered after a restart" % mode, "never" not in pg.inner_text("#engstrip") and "1.6.0" in pg.inner_text("#engstrip"))

@@ -19,7 +19,7 @@
 extern const unsigned char UI_HTML[];
 extern const unsigned UI_HTML_LEN;
 
-#define VERSION "1.6.0"
+#define VERSION "1.7.0"
 #define MAX_HDR 16384
 #define MAX_BODY (2u * 1024u * 1024u)
 #define IDLE_MS 150000LL
@@ -372,6 +372,7 @@ static void api_run(sock_t s, Req *r) {
 
 #include "reset.h"
 #include "update.h"
+#include "engine_update.h"
 
 /* ---- /api/rangescan, /api/settings ---- */
 static void api_rangescan_start(sock_t s, Req *r) {
@@ -537,6 +538,10 @@ static void handle(sock_t s) {
     else if (post && !strcmp(r.path, "/api/appupdate/install")) api_app_update(s, &r, "install");
     else if (post && !strcmp(r.path, "/api/appupdate/token")) api_app_update(s, &r, "token");
     else if (post && !strcmp(r.path, "/api/appupdate/preferences")) api_app_update(s, &r, "preferences");
+    else if (get && !strcmp(r.path, "/api/engineupdate/status")) api_engine_update_status(s);
+    else if (post && !strcmp(r.path, "/api/engineupdate/check")) api_engine_update(s, &r, "Check");
+    else if (post && !strcmp(r.path, "/api/engineupdate/stage")) api_engine_update(s, &r, "Stage");
+    else if (post && !strcmp(r.path, "/api/engineupdate/install")) api_engine_update(s, &r, "Install");
     else if (post && !strcmp(r.path, "/api/log")) {
         if (r.blen > 16384) { json_err(s, "Too long."); goto done; }
         for (size_t i = 0; i < r.blen; i++) if ((unsigned char)r.body[i] < 0x20 && r.body[i] != '\n') r.body[i] = ' ';

@@ -10,5 +10,9 @@ updater = (root / "tools" / "app_update.ps1").read_bytes()
 embedded += "const unsigned char APP_UPDATE_PS[] = {\n" + ",\n".join(
     ", ".join(str(b) for b in updater[i:i+24]) for i in range(0, len(updater), 24)
 ) + f"\n}};\nconst unsigned APP_UPDATE_PS_LEN = {len(updater)}u;\n"
+engine_updater = (root / "tools" / "engine_update.ps1").read_bytes()
+embedded += "const unsigned char ENGINE_UPDATE_PS[] = {\n" + ",\n".join(
+    ", ".join(str(b) for b in engine_updater[i:i+24]) for i in range(0, len(engine_updater), 24)
+) + f"\n}};\nconst unsigned ENGINE_UPDATE_PS_LEN = {len(engine_updater)}u;\n"
 (root / "native" / "ui_data.c").write_text(embedded)
 print("ui_data.c:", len(data), "bytes")

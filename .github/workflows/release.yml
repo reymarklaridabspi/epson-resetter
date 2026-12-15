@@ -61,6 +61,7 @@ jobs:
         run: |
           & Source/tests/test_windows.ps1 -Executable Source/out/release/EpsonResetterPro.exe
           & Source/tests/test_app_update.ps1 -Executable Source/out/release/EpsonResetterPro.exe
+          & Source/tests/test_engine_update.ps1 -Executable Source/out/release/EpsonResetterPro.exe
   publish:
     runs-on: ubuntu-latest
     needs: [build, windows]
